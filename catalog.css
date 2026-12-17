@@ -768,32 +768,6 @@ body:has(#ai-selection:not([hidden])) #collection { padding-bottom:86px; }
 }
 .closed .right-edge::after { display:none; }
 
-/* Solid paper blocks, without individual sheet lines. */
-.book-stage:not(.closed) {
-  --depth:clamp(8px,1.1vw,14px);
-  isolation:isolate;
-}
-.book-stage:not(.closed)::before,.book-stage:not(.closed)::after {
-  content:'';
-  position:absolute;
-  inset-block:7px 1px;
-  z-index:-1;
-  pointer-events:none;
-  background:#d9cbb1 url('paper.svg');
-  border-block:1px solid #b4a383;
-}
-.book-stage:not(.closed)::before {
-  right:calc(100% - 4px);
-  width:calc(2px + var(--read)*var(--depth));
-  border-radius:4px 0 0 4px;
-  box-shadow:-2px 2px #294638;
-}
-.book-stage:not(.closed)::after {
-  left:calc(100% - 4px);
-  width:calc(2px + (1 - var(--read))*var(--depth));
-  border-radius:0 4px 4px 0;
-  box-shadow:2px 2px #294638;
-}
 .book-stage:not(.closed) #components { background:#ede3cf url('paper.svg'); }
 @media(min-width:821px) {
   .book-stage:not(.closed) #components::after {
@@ -823,8 +797,3 @@ body:has(#ai-selection:not([hidden])) #collection { padding-bottom:86px; }
 }
 [data-grip="right"]::after { right:0; }
 [data-grip="left"]::after { left:0; transform:scaleX(-1); }
-.book-stage:not(.closed) .edge { width:calc(26px + var(--depth)); }
-.book-stage:not(.closed) .left-edge { left:calc(-1 * var(--depth)); }
-.book-stage:not(.closed) .right-edge { right:calc(-1 * var(--depth)); }
-.book-stage:not(.closed) .left-edge::after { left:calc(5px + var(--depth)); }
-.book-stage:not(.closed) .right-edge::after { right:calc(5px + var(--depth)); }

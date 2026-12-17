@@ -277,14 +277,6 @@ function spread(at) {
   if (pages[at] === cover) return [cover];
   return pages.slice(at, at + widthInPages());
 }
-// Keep the spine fixed while the block of paper moves from right to left.
-function setThickness(open) {
-  const folios = open.filter(page => page.dataset.folio).map(page => Number(page.dataset.folio));
-  const total = catalogComponents.size;
-  const ratio = folios.length && total > 1 ? (Math.min(...folios)-1) / (total-1) : 0;
-  stage.style.setProperty('--read', ratio.toFixed(4));
-}
-
 // Sample both curved edges of a sheet. Only the outline bends, so controls
 // and sandboxed previews remain live throughout a turn.
 function paperCurve(side, bend) {
@@ -308,7 +300,6 @@ function display(at) {
   const open = spread(position);
   const closed = open[0] === cover;
   stage.classList.toggle('closed', closed);
-  setThickness(open);
   chapterTabs.hidden = closed;
   collection.querySelector('.book-controls').hidden = closed || !open.length;
   collection.querySelector('.book-hint').hidden = closed || !open.length;
