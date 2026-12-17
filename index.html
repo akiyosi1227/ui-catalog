@@ -2,7 +2,7 @@
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UI部品カタログ</title>
 
-<link rel="stylesheet" href="catalog.css?v=20261216-13">
+<link rel="stylesheet" href="catalog.css?v=20261218-1">
 <link rel="stylesheet" href="catalog-forms.css?v=20261214">
 <header class="site-header" id="top">
   <div class="shell site-header-inner">
@@ -100,20 +100,51 @@
     </div>
   </form>
 </details>
-<section class="catalog-collection" id="collection" aria-labelledby="collection-title">
-  <div class="collection-title">
-    <h2 id="collection-title">部品一覧</h2>
-    <p id="catalog-status" role="status">カタログを読み込んでいます。</p>
+<section class="catalog-collection" id="collection" aria-label="部品の本">
+  <div class="book-tools">
+    <button id="contents-link" type="button">☰　目次</button>
+    <button id="saved-link" type="button" aria-pressed="false">しおり</button>
+    <p id="catalog-status" role="status">読み込み中…</p>
     <label class="component-search">
-      <span class="sr-only">部品名や用途で検索</span>
+      <span class="sr-only">部品名・用途で検索</span>
       <input type="search" id="component-search" placeholder="部品名・用途で検索" aria-controls="components" disabled>
     </label>
   </div>
-  <nav class="category-jump" id="category-jump" aria-label="カテゴリへ移動" hidden></nav>
-  <div class="catalog-results">
-    <div id="components"></div>
-    <p id="catalog-empty" hidden>検索に一致する部品はありません。<button type="button" id="clear-catalog-search">検索をクリア</button></p>
+  <div class="book-stage">
+    <div id="components">
+      <section id="front-cover" class="leaf cover">
+        <small>THE INTERFACE COLLECTION</small>
+        <h2>UI部品図鑑</h2>
+        <svg viewBox="0 0 400 290" aria-hidden="true">
+          <circle cx="253" cy="89" r="73" fill="#de926d"/>
+          <path fill="#e6bf7a" d="M20 265V135A102 102 0 0 1 224 135V265Z"/>
+          <path fill="#859e85" d="M105 265Q119 72 380 77V265Z"/>
+          <path fill="#f6e9c9" d="M20 159Q195 151 263 265H20Z"/>
+          <path fill="#1e3932" d="M143 265Q250 146 380 162V265Z"/>
+          <g stroke="#f6e9c9" stroke-width="1.6" fill="none">
+            <path d="M211 265Q265 195 380 190M230 265Q288 207 380 202M249 265Q305 218 380 214M268 265Q320 229 380 226M287 265Q336 240 380 238"/>
+            <path d="M351 13V59M328 36H374M336 21L366 51M336 51L366 21"/>
+          </g>
+          <g fill="#304c40"><path d="M85 265Q70 213 86 102Q90 155 85 265M84 168Q42 161 44 116Q82 129 84 168M85 194Q92 143 136 141Q129 184 85 194M82 229Q36 219 34 178Q76 185 82 229M84 251Q94 202 149 199Q132 245 84 251"/></g>
+        </svg>
+        <button type="button" id="open-book">本を開く　→</button>
+      </section>
+      <nav id="contents-page" class="leaf contents" aria-label="カテゴリ目次">
+        <small>CONTENTS</small><h2>目次</h2>
+        <div id="category-jump"></div>
+      </nav>
+      <div id="end-page" class="leaf end-page" hidden><small>FIN</small><p>本を読み終えました</p><button type="button" id="restart-book">目次に戻る</button></div>
+    </div>
+    <button type="button" class="edge left-edge" aria-label="前のページをめくる" tabindex="-1"></button>
+    <button type="button" class="edge right-edge" aria-label="次のページをめくる" tabindex="-1"></button>
   </div>
+  <p id="catalog-empty" hidden><span></span> <button type="button" id="clear-catalog-search">すべて表示</button></p>
+  <nav class="book-controls" aria-label="ページ移動">
+    <button type="button" id="prev-page" aria-label="前のページ">←</button>
+    <output id="folio" aria-live="polite"></output>
+    <button type="button" id="next-page" aria-label="次のページ">→</button>
+  </nav>
+  <p class="book-hint">ページの端をドラッグ、または ← → キーでめくる</p>
 </section>
 <section class="detail-page" id="component-detail" aria-labelledby="component-detail-title" hidden>
   <a class="detail-back" id="detail-back" href="index.html"><span aria-hidden="true">←</span> 一覧に戻る</a>
@@ -171,4 +202,4 @@
   <a href="AGENTS.md">AIへの指示</a>
   <a href="#top">ページ上部へ <span aria-hidden="true">↑</span></a>
 </footer></main>
-<script src="catalog.js?v=20261216-7" defer></script></html>
+<script src="catalog.js?v=20261218-1" defer></script></html>

@@ -22,7 +22,7 @@ const categoryLabels = new Map();
 const catalogComponents = new Map();
 const componentSources = new WeakMap();
 let catalogLoaded = false;
-let galleryPreviews;
+let bookReady = false;
 let renderedComponentId;
 const detailPage = document.getElementById('component-detail');
 const detailTitle = document.getElementById('component-detail-title');
@@ -251,151 +251,187 @@ function searchTerms() {
 function matchesSearch(section, terms) {
   return terms.every(term => section.dataset.search.includes(term));
 }
-function categoryTrack(category) {
-  const existing = document.getElementById('track-' + category);
-  if (existing) return existing;
-  const row = element('section');
-  row.className = 'catalog-row';
-  const header = element('div');
-  header.className = 'catalog-row-heading';
-  const name = categoryLabels.get(category);
-  const title = element('h3', name);
-  const count = element('span');
-  count.className = 'category-count';
-  title.append(count);
-  title.id = 'row-title-' + category;
-  row.setAttribute('aria-labelledby', title.id);
-  const track = element('div');
-  track.id = 'track-' + category;
-  track.className = 'catalog-track';
-  const actions = element('div');
-  actions.className = 'catalog-row-actions';
-  for (const [direction, symbol, label] of [[-1, '←', '前へ'], [1, '→', '次へ']]) {
-    const button = element('button', symbol);
-    button.type = 'button';
-    button.setAttribute('aria-label', name + 'を' + label);
-    button.setAttribute('aria-controls', track.id);
-    button.addEventListener('click', () => {
-      if (items.length < 2) return;
-      const index = items.indexOf(current);
-      const next = items[(index + direction + items.length) % items.length];
-      center(next, reducedMotion.matches ? 'instant' : 'smooth');
-    });
-    actions.append(button);
-  }
-
-  let items = [];
-  let current;
-  const offset = card => {
-    const rect = card.getBoundingClientRect();
-    const bounds = track.getBoundingClientRect();
-    return rect.left + rect.width / 2 - bounds.left - bounds.width / 2;
-  };
-  function center(card, behavior) {
-    track.scrollTo({left: track.scrollLeft + offset(card), behavior});
-  }
-  function highlight(card) {
-    if (current === card) return;
-    current?.classList.remove('is-centered');
-    current = card;
-    current?.classList.add('is-centered');
-  }
-  // Rotate only the visual order so live previews, focus and selections survive.
-  function arrange() {
-    if (!current || !track.clientWidth) return;
-    const count = items.length;
-    const before = count > 2 ? Math.floor(count / 2) : 0;
-    const start = items.indexOf(current) - before;
-    if (count > 2) {
-      items.forEach((card, i) => {
-        card.style.order = (i - start + count) % count;
-      });
-    }
-    center(current, 'instant');
-  }
-  function nearest() {
-    if (!items.length || !track.clientWidth) return;
-    let distance = Infinity;
-    let closest;
-    for (const card of items) {
-      const delta = Math.abs(offset(card));
-      if (delta < distance) {
-        closest = card;
-        distance = delta;
-      }
-    }
-    highlight(closest);
-  }
-  let timer;
-  track.addEventListener('scroll', () => {
-    nearest();
-    if (!('onscrollend' in track)) {
-      clearTimeout(timer);
-      timer = setTimeout(arrange, 150);
-    }
-  }, {passive: true});
-  track.addEventListener('scrollend', arrange);
-  new ResizeObserver(arrange).observe(track);
-  row.addEventListener('refresh-row', () => {
-    items = Array.from(track.children).filter(card => !card.hidden);
-    count.textContent = `（${items.length}件）`;
-    for (const button of actions.children) button.disabled = items.length < 2;
-    if (items.length <= 2) items.forEach(card => card.style.removeProperty('order'));
-    if (!items.includes(current)) highlight(items[0]);
-    arrange();
-  });
-  header.append(title);
-  row.append(header, track, actions);
-  componentList.append(row);
-  return track;
+const byId = id => document.getElementById(id);
+const cover = byId('front-cover'), contents = byId('contents-page'), endPage = byId('end-page');
+const prev = byId('prev-page'), next = byId('next-page'), savedLink = byId('saved-link');
+const stage = collection.querySelector('.book-stage');
+const single = matchMedia('(max-width: 820px)');
+const edges = [...stage.querySelectorAll('.edge')];
+const widthInPages = () => single.matches ? 1 : 2;
+let pages = [], position = 0, savedOnly = false, turn, drag;
+let saved = new Set();
+try { saved = new Set(JSON.parse(localStorage.getItem('catalog.bookmarks') || '[]')); } catch {}
+const pad = n => String(n).padStart(2, '0');
+function updateSaved() {
+  savedLink.textContent = 'しおり ' + [...saved].filter(id => catalogComponents.has(id)).length;
+  savedLink.setAttribute('aria-pressed', String(savedOnly));
 }
-
+function spread(at) {
+  return pages.slice(at, at + widthInPages());
+}
+function display(at) {
+  turn?.cancel();
+  turn = null;
+  position = Math.max(0, Math.floor(Math.min(at, pages.length - 1) / widthInPages()) * widthInPages());
+  const open = spread(position);
+  for (const leaf of componentList.children) {
+    const side = open.indexOf(leaf);
+    leaf.hidden = side < 0;
+    leaf.inert = side < 0;
+    leaf.classList.toggle('verso', side === 0);
+    if (side >= 0) leaf.loadPreview?.();
+  }
+  stage.hidden = !open.length;
+  collection.querySelector('.book-controls').hidden = !open.length;
+  collection.querySelector('.book-hint').hidden = !open.length;
+  prev.disabled = edges[0].disabled = !position;
+  next.disabled = edges[1].disabled = position + widthInPages() >= pages.length;
+  const numbers = open.filter(p => p.matches('.sample')).map(p => p.dataset.folio);
+  byId('folio').textContent = numbers.length ? numbers.join(' – ') + ' / ' + catalogComponents.size :
+    open.map(p => p === cover ? '表紙' : '目次').join(' ・ ');
+}
+function move(direction, progress = 0) {
+  const at = position + direction * widthInPages();
+  if (at < 0 || at >= pages.length) return;
+  const old = spread(position);
+  const moveFocus = old.some(leaf => leaf.contains(document.activeElement));
+  const front = direction > 0 ? old.at(-1) : old[0];
+  display(at);
+  if (moveFocus) {
+    const destination = pages[position];
+    destination.tabIndex = -1;
+    destination.focus({preventScroll:true});
+  }
+  if (reducedMotion.matches) return;
+  const back = single.matches ? null : spread(position)[direction > 0 ? 0 : 1];
+  const stationary = old.find(leaf => leaf !== front);
+  if (stationary) {
+    stationary.hidden = false;
+    stationary.style.zIndex = '2';
+  }
+  const duration = 500;
+  const effects = [];
+  function rotate(leaf, from, to, delay, origin) {
+    const animation = leaf.animate([{transform:'rotateY('+from+'deg)'},{transform:'rotateY('+to+'deg)'}],
+      {duration:duration/2, delay, fill:'both', easing:delay ? 'ease-out' : 'ease-in'});
+    leaf.style.transformOrigin = origin;
+    leaf.style.zIndex = '4';
+    animation.currentTime = progress * duration;
+    effects.push([leaf, animation]);
+  }
+  front.hidden = false;
+  rotate(front, 0, -90*direction, 0, direction > 0 ? 'left' : 'right');
+  if (back) rotate(back, 90*direction, 0, duration/2, direction > 0 ? 'right' : 'left');
+  function cancel() {
+    for (const [leaf, animation] of effects) {
+      animation.cancel();
+      leaf.style.removeProperty('transform-origin');
+      leaf.style.removeProperty('z-index');
+    }
+    if (stationary) {
+      stationary.hidden = true;
+      stationary.style.removeProperty('z-index');
+    }
+    front.hidden = true;
+    turn = null;
+  }
+  turn = {cancel};
+  effects.at(-1)[1].onfinish = () => { if (turn?.cancel === cancel) cancel(); };
+}
+prev.onclick = () => move(-1);
+next.onclick = () => move(1);
+byId('open-book').onclick = () => next.click();
+function resetBook(index = 0) {
+  componentSearch.value = '';
+  savedOnly = false;
+  filterComponents();
+  display(index);
+}
+byId('contents-link').onclick = byId('restart-book').onclick = () => resetBook(1);
+savedLink.onclick = () => { savedOnly = !savedOnly; filterComponents(); };
+single.addEventListener('change', () => {
+  const current = pages[position];
+  filterComponents();
+  display(pages.indexOf(current));
+});
+document.addEventListener('keydown', event => {
+  if (!(event.target instanceof Element) || drag || collection.hidden || stage.hidden || event.altKey || event.metaKey || event.ctrlKey ||
+      event.target.closest('input,textarea,select,dialog,[contenteditable],#add-panel')) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    move(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
+edges.forEach((edge,i) => {
+  const direction = i ? 1 : -1;
+  edge.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || drag) return;
+    turn?.cancel();
+    edge.setPointerCapture(event.pointerId);
+    const leaf = spread(position)[single.matches ? 0 : i];
+    const underneath = spread(position + direction * widthInPages())[single.matches ? 0 : i];
+    underneath.classList.toggle('verso', single.matches || !i);
+    underneath.hidden = false;
+    underneath.loadPreview?.();
+    drag = {leaf, underneath, x:event.clientX, fraction:0};
+    leaf.style.transformOrigin = i ? 'left' : 'right';
+    leaf.style.zIndex = '3';
+  };
+  edge.onpointermove = event => {
+    if (!drag || !edge.hasPointerCapture(event.pointerId)) return;
+    drag.fraction = Math.min(1, Math.max(0, (drag.x-event.clientX)*direction/drag.leaf.offsetWidth));
+    if (!reducedMotion.matches) drag.leaf.style.transform = 'rotateY('+(-direction*drag.fraction*90)+'deg)';
+  };
+  edge.onpointerup = edge.onlostpointercapture = event => {
+    if (!drag) return;
+    const {leaf,underneath,x,fraction} = drag;
+    underneath.hidden = true;
+    drag = null;
+    leaf.style.removeProperty('transform');
+    leaf.style.removeProperty('transform-origin');
+    leaf.style.removeProperty('z-index');
+    if (event.type === 'pointerup' && (fraction > .12 || Math.abs(x-event.clientX)<6)) move(direction, fraction/2);
+  };
+});
 function filterComponents() {
   const terms = searchTerms();
-  let visible = 0;
-  const cards = componentList.querySelectorAll(".sample");
-  for (const section of cards) {
-    section.hidden = !matchesSearch(section, terms);
-    if (!section.hidden) visible += 1;
-  }
-  const categoryJump = document.getElementById('category-jump');
-  categoryJump.replaceChildren();
-  for (const row of componentList.children) {
-    row.hidden = !row.querySelector('.sample:not([hidden])');
-    row.dispatchEvent(new Event('refresh-row'));
-    if (row.hidden) continue;
-    const heading = document.getElementById(row.getAttribute('aria-labelledby'));
-    const button = element('button', heading.textContent);
+  const cards = [...componentList.querySelectorAll('.sample')];
+  const toc = byId('category-jump');
+  toc.replaceChildren();
+  const ordered = [];
+  for (const [id,label] of categoryLabels) {
+    const group = cards.filter(card => card.dataset.category === id);
+    if (!group.length) continue;
+    const first = group[0];
+    const button = element('button');
     button.type = 'button';
-    button.addEventListener('click', () => {
-      heading.focus({preventScroll: true});
-      row.scrollIntoView({block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth'});
-    });
-    heading.tabIndex = -1;
-    categoryJump.append(button);
+    button.append(element('small',pad(toc.children.length+1)),element('strong',label),
+      element('span',group.length+'件'),element('b','p. '+pad(ordered.length+1)));
+    button.onclick = () => { display(pages.indexOf(first)); first.focus({preventScroll:true}); };
+    toc.append(button);
+    ordered.push(...group);
   }
-  categoryJump.hidden = !categoryJump.childElementCount;
-  const total = cards.length;
-  status.textContent = total
-    ? visible === total ? `${total} 件` : `${visible} / ${total} 件`
-    : 'カタログに部品がありません。';
-  emptyResults.hidden = !total || visible > 0 || !terms.length;
+  ordered.forEach((card,i) => {
+    card.dataset.folio = pad(i+1);
+    card.querySelector('.page-number').textContent = '—  '+pad(i+1)+'  —';
+  });
+  const matches = ordered.filter(card => matchesSearch(card,terms) && (!savedOnly || saved.has(card.id)));
+  pages = terms.length || savedOnly ? matches : [cover,contents,...matches];
+  if (!single.matches && pages.length % 2) {
+    endPage.querySelector('p').textContent = terms.length || savedOnly ? 'ここまでが該当する部品です' : '本を読み終えました';
+    pages.push(endPage);
+  }
+  status.textContent = (matches.length === cards.length ? '' : matches.length+' / ')+cards.length+' 件';
+  emptyResults.hidden = !!pages.length;
+  emptyResults.querySelector('span').textContent = savedOnly && !terms.length ? '各ページの「しおり」を押すと、ここに保存されます。' : '該当する部品がありません。';
+  updateSaved();
+  display(0);
 }
-function animateFilter() {
-  filterComponents();
-  if (reducedMotion.matches) return;
-  componentList.getAnimations().forEach(animation => animation.cancel());
-  componentList.animate(
-    [{ opacity: .65, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
-    { duration: 190, easing: 'ease-out' }
-  );
-}
+function animateFilter() { filterComponents(); }
 function revealComponent(section, behavior = 'auto') {
-  if (section.hidden) {
-    if (!matchesSearch(section, searchTerms())) componentSearch.value = '';
-    filterComponents();
-  }
-  section.scrollIntoView({ behavior, block: 'start' });
+  if (!pages.includes(section)) resetBook();
+  display(pages.indexOf(section));
+  stage.scrollIntoView({behavior,block:'nearest'});
 }
 function revealLinkedComponent() {
   if (currentComponentId() !== null) return;
@@ -442,8 +478,9 @@ async function renderRoute(focus = false) {
   detailReference.replaceChildren();
   revealAddPanel();
   if (!catalogLoaded) return;
-  if (!galleryPreviews) {
-    galleryPreviews = Promise.all([...catalogComponents.values()].map(showComponent));
+  if (!bookReady) {
+    for (const component of catalogComponents.values()) showComponent(component);
+    bookReady = true;
     filterComponents();
   }
   const state = history.state;
@@ -456,7 +493,7 @@ async function renderRoute(focus = false) {
     window.scrollTo(0, 0);
     componentSearch.focus({ preventScroll: true });
   }
-  await galleryPreviews;
+
   revealLinkedComponent();
 }
 
@@ -487,8 +524,7 @@ componentSearch.addEventListener('input', event => {
 });
 componentSearch.addEventListener('compositionend', animateFilter);
 document.getElementById('clear-catalog-search').addEventListener('click', () => {
-  componentSearch.value = '';
-  animateFilter();
+  resetBook();
   componentSearch.focus();
 });
 window.addEventListener('hashchange', revealLinkedComponent);
@@ -527,7 +563,7 @@ deleteForm.addEventListener('submit', async event => {
     selectedPreviewColors.delete(id);
     if (aiSelected.delete(id)) renderAiSelection();
     document.getElementById(id)?.remove();
-    if (galleryPreviews) filterComponents();
+    if (bookReady) filterComponents();
     deleteDialog.close();
     if (currentComponentId() === id) {
       if (history.state?.fromCatalog) history.back();
@@ -603,7 +639,7 @@ function updateColorPickers(id) {
   }
 }
 
-async function showComponent(component) {
+function showComponent(component) {
   const section = element('section');
   section.className = 'sample';
   section.id = component.id;
@@ -612,8 +648,6 @@ async function showComponent(component) {
   section.dataset.search = normalizeSearch([
     component.name, component.purpose, categoryText, component.id
   ].join(' '));
-  const header = element('div');
-  header.className = 'component-header';
   const title = element('h3', component.name);
   title.id = `title-${component.id}`;
   title.className = 'component-heading';
@@ -625,23 +659,44 @@ async function showComponent(component) {
   const actions = element('div');
   actions.className = 'component-card-actions';
   actions.append(aiSelectionControl(component), detailLink);
-  header.append(title, actions);
+
   const preview = element('div');
   preview.className = 'component-preview';
-  const body = element('div');
-  body.className = 'component-body';
-  body.append(header, colorPicker(component, section));
-  section.append(preview, body);
-  categoryTrack(section.dataset.category).append(section);
+  const bookmark = element('button', 'しおり');
+  bookmark.type = 'button';
+  bookmark.className = 'bookmark';
+  bookmark.setAttribute('aria-label', component.name+'にしおりを挟む');
+  bookmark.setAttribute('aria-pressed', String(saved.has(section.id)));
+  bookmark.onclick = () => {
+    if (saved.has(section.id)) saved.delete(section.id);
+    else saved.add(section.id);
+    bookmark.setAttribute('aria-pressed', String(saved.has(section.id)));
+    try { localStorage.setItem('catalog.bookmarks', JSON.stringify([...saved])); } catch {}
+    updateSaved();
+    if (savedOnly) { filterComponents(); savedLink.focus(); }
+  };
+  section.classList.add('leaf');
+  section.tabIndex = -1;
+  const running = element('div');
+  running.className = 'running-title';
+  running.append(element('small',categoryText),bookmark);
+  const tools = element('div');
+  tools.className = 'page-tools';
+  tools.append(colorPicker(component, section),actions);
+  const number = element('div');
+  number.className = 'page-number';
+  section.append(running,title,element('p',component.purpose),preview,tools,number);
+  componentList.append(section);
   updateColorPickers(component.id);
-  try {
-    const [html, css, js] = await readComponentSources(component);
-    const example = frame(html, css, js, component.name);
-    example.loading = 'lazy';
-    preview.append(example);
-  } catch (error) {
-    preview.append(element('p', error.message));
-  }
+  section.loadPreview = async () => {
+    section.loadPreview = null;
+    try {
+      const sources = await readComponentSources(component);
+      preview.replaceChildren(frame(...sources, component.name));
+    } catch (error) {
+      preview.replaceChildren(element('p',error.message));
+    }
+  };
   return section;
 }
 
@@ -725,9 +780,8 @@ form.addEventListener('submit', async event => {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || '保存できませんでした。');
     catalogComponents.set(result.id, result);
-    const preview = showComponent(result);
+    const section = showComponent(result);
     filterComponents();
-    const section = await preview;
     message.textContent = `「${result.name}」を保存しました。再読み込み後も残ります。`;
     revealComponent(section, reducedMotion.matches ? 'auto' : 'smooth');
     form.reset();
