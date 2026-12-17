@@ -1,0 +1,29 @@
+<section class="neon-navigation" data-tone="cyan" aria-labelledby="neon-navigation-title">
+  <h2 id="neon-navigation-title">操作パネル</h2>
+  <div class="neon-tabs" role="tablist" aria-label="操作パネルの表示切り替え">
+    <button class="neon-tab" id="neon-overview-tab" type="button" role="tab" data-tone="cyan" aria-controls="neon-overview" aria-selected="true">
+      <span class="neon-icon neon-icon--overview" aria-hidden="true"></span>
+      概要
+    </button>
+    <button class="neon-tab" id="neon-activity-tab" type="button" role="tab" data-tone="pink" aria-controls="neon-activity" aria-selected="false" tabindex="-1">
+      <span class="neon-icon neon-icon--activity" aria-hidden="true"></span>
+      アクティビティ
+    </button>
+    <button class="neon-tab" id="neon-settings-tab" type="button" role="tab" data-tone="violet" aria-controls="neon-settings" aria-selected="false" tabindex="-1">
+      <span class="neon-icon neon-icon--settings" aria-hidden="true"></span>
+      設定
+    </button>
+  </div>
+  <div class="neon-panel" id="neon-overview" role="tabpanel" aria-labelledby="neon-overview-tab" tabindex="0">
+    <h3>ダッシュボード</h3>
+    <p>作業の進み具合をひと目で確認できます。</p>
+  </div>
+  <div class="neon-panel" id="neon-activity" role="tabpanel" aria-labelledby="neon-activity-tab" tabindex="0" hidden>
+    <h3>最近のアクティビティ</h3>
+    <p>更新や操作の履歴を振り返る画面です。</p>
+  </div>
+  <div class="neon-panel" id="neon-settings" role="tabpanel" aria-labelledby="neon-settings-tab" tabindex="0" hidden>
+    <h3>表示と通知</h3>
+    <p>表示や通知の設定をまとめる画面です。</p>
+  </div>
+</section>

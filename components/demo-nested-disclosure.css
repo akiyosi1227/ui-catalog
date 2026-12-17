@@ -1,0 +1,10 @@
+.demo-nested-disclosure { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-nested-disclosure, .demo-nested-disclosure * { box-sizing: border-box; }
+
+.demo-nested-disclosure details, .demo-nested-disclosure fieldset { border: 1px solid #b9bdad; border-radius: 7px; background: #fffdf8; padding: 5px 9px; margin: 0; }
+.demo-nested-disclosure details details, .demo-nested-disclosure .stack details + details { margin-top: 4px; }
+.demo-nested-disclosure summary, .demo-nested-disclosure button { cursor: pointer; font-weight: 700; }
+.demo-nested-disclosure p { margin: 5px 0 0; }
+.demo-nested-disclosure label { display: block; }
+.demo-nested-disclosure input { accent-color: #3e5645; }
+.demo-nested-disclosure button, .demo-nested-disclosure [popover] { border: 1px solid #78917b; border-radius: 7px; background: #fffdf8; padding: 5px 9px; color: inherit; }

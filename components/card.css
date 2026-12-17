@@ -1,0 +1,5 @@
+.content-card { max-width:400px;padding:24px;border:1px solid #cdd8cf;border-radius:12px;background:#f6f8f2 }
+.content-card>span { font-size:13px;color:#5f7058 }
+.content-card h3 { font-size:22px;margin:12px 0 }
+.content-card a { font-weight:600;text-underline-offset:5px }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #b56a16; outline-offset: 4px; }

@@ -1,0 +1,7 @@
+.demo-address-field { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-address-field, .demo-address-field * { box-sizing: border-box; }
+
+.demo-address-field label { display: grid; gap: 5px; font-weight: 650; }
+.demo-address-field :is(input, textarea, select) { min-width: 0; width: 100%; min-height: 36px; border: 1px solid #acae9f; border-radius: 7px; background: #fffdf8; color: inherit; font: inherit; padding: 6px 9px; }
+.demo-address-field textarea { resize: vertical; }
+.demo-address-field input[type=color] { width: 5rem; cursor: pointer; }

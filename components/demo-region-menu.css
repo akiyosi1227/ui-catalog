@@ -1,0 +1,7 @@
+.demo-region-menu { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-region-menu, .demo-region-menu * { box-sizing: border-box; }
+
+.demo-region-menu label { display: grid; gap: 5px; font-weight: 650; }
+.demo-region-menu :is(input, textarea, select) { min-width: 0; width: 100%; min-height: 36px; border: 1px solid #acae9f; border-radius: 7px; background: #fffdf8; color: inherit; font: inherit; padding: 6px 9px; }
+.demo-region-menu textarea { resize: vertical; }
+.demo-region-menu input[type=color] { width: 5rem; cursor: pointer; }

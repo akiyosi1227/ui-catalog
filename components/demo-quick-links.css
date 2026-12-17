@@ -1,0 +1,10 @@
+.demo-quick-links { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-quick-links, .demo-quick-links * { box-sizing: border-box; }
+
+.demo-quick-links a { color: #344c3b; text-underline-offset: 3px; }
+.demo-quick-links .stack { display: grid; gap: 4px; }
+.demo-quick-links .linkbox, .demo-quick-links .current { display: inline-block; border: 1px solid #a8ad9d; border-radius: 7px; padding: 5px 9px; background: #fffdf8; }
+.demo-quick-links .current { background: #e1e8dc; }
+.demo-quick-links .rule { border-top: 1px solid #a8ad9d; padding-top: 8px; }
+.demo-quick-links .demo-targets { margin-top: 8px; font-size: .72rem; color: #555f53; }
+.demo-quick-links [id]:target { background: #e1e8dc; outline: 1px solid #64826b; }

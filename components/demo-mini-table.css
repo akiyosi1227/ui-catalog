@@ -1,0 +1,13 @@
+.demo-mini-table { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-mini-table, .demo-mini-table * { box-sizing: border-box; }
+
+.demo-mini-table :is(p,dl,figure,blockquote) { margin: 0; }
+.demo-mini-table .metric { font-size: 1.75rem; font-weight: 750; }
+.demo-mini-table dd { margin-inline-start: 12px; }
+.demo-mini-table blockquote { border-inline-start: 3px solid #78917b; padding-inline-start: 9px; }
+.demo-mini-table .current, .demo-mini-table .warm { display: inline-block; border-radius: 7px; background: #f2e2ce; padding: 4px 8px; }
+.demo-mini-table .plain { margin: 0; padding: 0; list-style: none; }
+.demo-mini-table li, .demo-mini-table :is(th,td) { border-bottom: 1px solid #c9c6b9; padding: 3px 6px; text-align: start; }
+.demo-mini-table time { font-variant-numeric: tabular-nums; }
+.demo-mini-table .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.demo-mini-table .sage { background: #78917b; } .demo-mini-table .terra { background: #b37c62; } .demo-mini-table .sand { background: #bbab87; }

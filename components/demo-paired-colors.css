@@ -1,0 +1,13 @@
+.demo-paired-colors { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-paired-colors, .demo-paired-colors * { box-sizing: border-box; }
+
+.demo-paired-colors :is(p,dl,figure,blockquote) { margin: 0; }
+.demo-paired-colors .metric { font-size: 1.75rem; font-weight: 750; }
+.demo-paired-colors dd { margin-inline-start: 12px; }
+.demo-paired-colors blockquote { border-inline-start: 3px solid #78917b; padding-inline-start: 9px; }
+.demo-paired-colors .current, .demo-paired-colors .warm { display: inline-block; border-radius: 7px; background: #f2e2ce; padding: 4px 8px; }
+.demo-paired-colors .plain { margin: 0; padding: 0; list-style: none; }
+.demo-paired-colors li, .demo-paired-colors :is(th,td) { border-bottom: 1px solid #c9c6b9; padding: 3px 6px; text-align: start; }
+.demo-paired-colors time { font-variant-numeric: tabular-nums; }
+.demo-paired-colors .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.demo-paired-colors .sage { background: #78917b; } .demo-paired-colors .terra { background: #b37c62; } .demo-paired-colors .sand { background: #bbab87; }

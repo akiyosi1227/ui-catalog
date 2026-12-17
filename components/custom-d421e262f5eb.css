@@ -1,0 +1,87 @@
+@import url("https://cdn.jsdelivr.net/npm/@boxicons/core@3.0.0/fonts/basic/boxicons.min.css");
+@import url("https://fonts.googleapis.com/css2?family=PT+Sans+Narrow&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300&display=swap");
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  align-items: center;
+  background-color: #3d3e4a;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+}
+
+h1 {
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #76b3fa;
+  font-size: 20px;
+  font-family: "Lexend Deca", sans-serif;
+  font-weight: 300;
+  margin-bottom: 30px;
+  padding: 20px 0;
+  text-align: center;
+  width: 100%;
+}
+
+nav {
+  display: flex;
+}
+
+a {
+  align-items: center;
+  color: #0c090d;
+  display: flex;
+  flex-direction: column;
+  font-family: "PT Sans Narrow", serif;
+  font-weight: 400;
+  margin: 0 10px;
+  position: relative;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid #fc51c9;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  i {
+    font-size: 42px;
+
+    &.pink,
+    &.blue {
+      opacity: 0;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    &.pink {
+      color: #fc51c9;
+      text-shadow: 0 0 12px #e707f7;
+      transform: translateX(-10px);
+    }
+
+    &.blue {
+      color: #05ddfa;
+      mix-blend-mode: color-dodge;
+      transform: translateX(10px);
+    }
+  }
+
+  span {
+    transition: color 150ms ease-in-out;
+  }
+
+  &.active {
+    span {
+      color: #fff;
+      text-shadow: 0 0 12px #e707f7;
+    }
+  }
+}

@@ -1,0 +1,90 @@
+.banner-demo {
+  max-width: 530px;
+  margin: 0 auto;
+}
+
+.maintenance-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: clamp(6px, 2.5vw, 12px);
+  padding: clamp(9px, 3vw, 16px);
+  border: 1px solid #b8d3ee;
+  border-left: 4px solid #316aa6;
+  border-radius: 12px;
+  background: #f0f7ff;
+  color: #183854;
+}
+
+.maintenance-banner[hidden] {
+  display: none;
+}
+
+.banner-icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  margin-block-start: 3px;
+  border-radius: 50%;
+  background: #316aa6;
+  color: #fff;
+  font: 700 14px/1 Georgia, serif;
+}
+
+.banner-content h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.banner-content p {
+  margin: 0;
+  color: #345773;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.banner-content details p {
+  margin-top: 4px;
+}
+
+.banner-content summary {
+  width: fit-content;
+  margin-top: 6px;
+  padding: 3px 0;
+  color: #285c8d;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.banner-demo button {
+  border: 1px solid #a6bdd3;
+  border-radius: 7px;
+  background: #fff;
+  color: #285c8d;
+  cursor: pointer;
+}
+
+.banner-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font: 500 21px/1 system-ui, sans-serif;
+}
+
+.banner-reset {
+  min-height: 44px;
+  padding: 8px 12px;
+  font: 650 14px/1.4 system-ui, sans-serif;
+}
+
+.banner-demo button:hover {
+  background: #deedfa;
+}
+
+.banner-demo :is(button, summary):focus-visible {
+  outline: 2px solid #285c8d;
+  outline-offset: 3px;
+}

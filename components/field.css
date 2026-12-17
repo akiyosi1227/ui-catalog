@@ -1,0 +1,4 @@
+.field { display:grid;gap:8px;max-width:440px;font-weight:600 }
+.field small { font-weight:400;color:#637166 }
+.field input { font:inherit;padding:12px 14px;border:1px solid #b8c7be;border-radius:8px;min-width:0;width:100%;background:#fff;color:#25352f }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #b56a16; outline-offset: 4px; }

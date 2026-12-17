@@ -1,0 +1,13 @@
+.demo-maintenance-note { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-maintenance-note, .demo-maintenance-note * { box-sizing: border-box; }
+
+.demo-maintenance-note p, .demo-maintenance-note ul { margin: 0 0 6px; }
+.demo-maintenance-note :is(.status,.warm) { border-radius: 7px; padding: 8px 10px; background: #e1e8dc; }
+.demo-maintenance-note .warm { background: #f2e2ce; }
+.demo-maintenance-note .error { color: #863e31; }
+.demo-maintenance-note label { display: grid; gap: 4px; }
+.demo-maintenance-note input, .demo-maintenance-note button { border: 1px solid #9e796b; border-radius: 6px; background: #fffdf8; color: inherit; padding: 5px 8px; font: inherit; }
+.demo-maintenance-note .plain { list-style: none; padding: 0; }
+.demo-maintenance-note .skeleton { display: block; height: 10px; margin-top: 5px; border-radius: 8px; background: #c7d0c3; }
+.demo-maintenance-note .short { width: 64%; }
+.demo-maintenance-note .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid #b9c8b4; border-top-color: #3e5645; border-radius: 50%; }

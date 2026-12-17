@@ -1,0 +1,58 @@
+.confirm-demo {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: clamp(16px, 5vw, 26px);
+  border: 1px solid #ebc6c0;
+  border-radius: 16px;
+  background: #fff6f3;
+  color: #442521;
+}
+
+.confirm-demo h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.confirm-demo p {
+  margin: 0 0 16px;
+  color: #70453f;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.confirm-demo button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #ba7770;
+  border-radius: 8px;
+  background: #fffdfc;
+  color: #722f2c;
+  font: 650 14px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.confirm-demo button:hover {
+  background: #ffe7e4;
+}
+
+.confirm-demo [data-confirm-accept] {
+  border-color: #a62727;
+  background: #a62727;
+  color: #fff;
+}
+
+.confirm-demo [data-confirm-accept]:hover {
+  background: #822020;
+}
+
+.confirm-demo button:focus-visible {
+  outline: 2px solid #772722;
+  outline-offset: 3px;
+}

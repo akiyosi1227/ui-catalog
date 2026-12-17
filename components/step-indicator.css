@@ -1,0 +1,118 @@
+.steps-demo {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: clamp(14px, 5vw, 24px);
+  border: 1px solid #c8e0d4;
+  border-radius: 16px;
+  background: #f4faf7;
+  color: #1d4037;
+}
+
+.steps-demo h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.steps-track {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps-track li {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  color: #41685c;
+  font-size: clamp(11px, 3.7vw, 13px);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.steps-track li + li::before {
+  position: absolute;
+  z-index: -1;
+  top: 14px;
+  right: 50%;
+  left: calc(-50% - 4px);
+  border-top: 1px solid #92b8a7;
+  content: "";
+}
+
+.step-mark {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 1px solid #84ad9c;
+  border-radius: 50%;
+  background: #f4faf7;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.steps-track li[aria-current] {
+  color: #184538;
+  font-weight: 700;
+}
+
+.steps-track [aria-current] .step-mark {
+  border-color: #1f6350;
+  background: #1f6350;
+  color: #fff;
+  box-shadow: 0 0 0 2px #f4faf7, 0 0 0 3px #1f6350;
+}
+
+.steps-track li.is-complete .step-mark {
+  background: #d6eee4;
+  color: #184538;
+}
+
+.steps-description {
+  margin: 12px 0 10px;
+  color: #41685c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.steps-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.steps-actions button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #79a295;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d5246;
+  font: 650 13px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.steps-actions [data-steps-next] {
+  border-color: #1f6350;
+  background: #1f6350;
+  color: #fff;
+}
+
+.steps-actions button:disabled {
+  border-color: #aebeb6;
+  background: #ebf2ee;
+  color: #5b6e65;
+  cursor: default;
+}
+
+.steps-actions button:focus-visible {
+  outline: 2px solid #1a5947;
+  outline-offset: 3px;
+}

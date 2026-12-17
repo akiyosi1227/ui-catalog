@@ -1,0 +1,13 @@
+.demo-activity-list { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-activity-list, .demo-activity-list * { box-sizing: border-box; }
+
+.demo-activity-list :is(p,dl,figure,blockquote) { margin: 0; }
+.demo-activity-list .metric { font-size: 1.75rem; font-weight: 750; }
+.demo-activity-list dd { margin-inline-start: 12px; }
+.demo-activity-list blockquote { border-inline-start: 3px solid #78917b; padding-inline-start: 9px; }
+.demo-activity-list .current, .demo-activity-list .warm { display: inline-block; border-radius: 7px; background: #f2e2ce; padding: 4px 8px; }
+.demo-activity-list .plain { margin: 0; padding: 0; list-style: none; }
+.demo-activity-list li, .demo-activity-list :is(th,td) { border-bottom: 1px solid #c9c6b9; padding: 3px 6px; text-align: start; }
+.demo-activity-list time { font-variant-numeric: tabular-nums; }
+.demo-activity-list .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.demo-activity-list .sage { background: #78917b; } .demo-activity-list .terra { background: #b37c62; } .demo-activity-list .sand { background: #bbab87; }

@@ -1,0 +1,13 @@
+.demo-price-summary { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-price-summary, .demo-price-summary * { box-sizing: border-box; }
+
+.demo-price-summary :is(p,dl,figure,blockquote) { margin: 0; }
+.demo-price-summary .metric { font-size: 1.75rem; font-weight: 750; }
+.demo-price-summary dd { margin-inline-start: 12px; }
+.demo-price-summary blockquote { border-inline-start: 3px solid #78917b; padding-inline-start: 9px; }
+.demo-price-summary .current, .demo-price-summary .warm { display: inline-block; border-radius: 7px; background: #f2e2ce; padding: 4px 8px; }
+.demo-price-summary .plain { margin: 0; padding: 0; list-style: none; }
+.demo-price-summary li, .demo-price-summary :is(th,td) { border-bottom: 1px solid #c9c6b9; padding: 3px 6px; text-align: start; }
+.demo-price-summary time { font-variant-numeric: tabular-nums; }
+.demo-price-summary .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.demo-price-summary .sage { background: #78917b; } .demo-price-summary .terra { background: #b37c62; } .demo-price-summary .sand { background: #bbab87; }

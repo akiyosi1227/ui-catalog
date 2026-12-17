@@ -1,0 +1,14 @@
+.demo-danger-action { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-danger-action, .demo-danger-action * { box-sizing: border-box; }
+
+.demo-danger-action button { border: 1px solid #3e5645; border-radius: 8px; background: #3e5645; color: #fffdf8; padding: 9px 14px; font: inherit; font-weight: 700; cursor: pointer; transition: transform 120ms ease, background 120ms ease; }
+.demo-danger-action button:hover:not(:disabled) { filter: brightness(1.12); }
+.demo-danger-action button:active:not(:disabled) { transform: translateY(2px); }
+.demo-danger-action .outline, .demo-danger-action .quiet, .demo-danger-action .dashed { background: #fffdf8; color: #3e5645; }
+.demo-danger-action .quiet { border-color: transparent; text-decoration: underline; }
+.demo-danger-action .pill { border-radius: 999px; }
+.demo-danger-action .raised { box-shadow: 0 4px #26382d; }
+.demo-danger-action .danger { background: #864b3b; border-color: #864b3b; }
+.demo-danger-action .dashed { border-style: dashed; }
+.demo-danger-action .wide { width: 100%; }
+.demo-danger-action button:disabled { opacity: .55; cursor: default; }

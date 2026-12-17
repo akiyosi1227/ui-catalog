@@ -1,0 +1,7 @@
+.search input { font:inherit;padding:12px 14px;border:1px solid #b8c7be;border-radius:8px;min-width:0;flex:1;background:#fff;color:#25352f }
+.search { max-width:480px }
+.search label { display:block;font-weight:600;margin-bottom:8px }
+.search>div { display:flex;gap:8px }
+.search button { font:inherit;flex:0 0 auto;white-space:nowrap;background:#214e42;color:white;border:0;border-radius:8px;padding:10px 20px;cursor:pointer }
+.search output { display:block;font-size:14px;margin-top:8px }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #b56a16; outline-offset: 4px; }

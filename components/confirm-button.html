@@ -1,0 +1,18 @@
+<section class="confirm-demo" aria-labelledby="confirm-demo-title">
+  <h2 id="confirm-demo-title">下書きの管理</h2>
+  <div data-confirm-state="initial">
+    <p>「春のイベント案」の下書きが1件あります。</p>
+    <button type="button" data-confirm-open>下書きを破棄</button>
+  </div>
+  <div data-confirm-state="confirm" hidden>
+    <p>「春のイベント案」の下書きを破棄しますか？</p>
+    <div class="confirm-actions">
+      <button type="button" data-confirm-cancel>キャンセル</button>
+      <button type="button" data-confirm-accept>破棄する</button>
+    </div>
+  </div>
+  <div data-confirm-state="done" hidden>
+    <p>下書きを破棄しました。</p>
+    <button type="button" data-confirm-reset>見本をリセット</button>
+  </div>
+</section>

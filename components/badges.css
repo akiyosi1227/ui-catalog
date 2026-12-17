@@ -1,0 +1,5 @@
+.badges { display:flex;gap:12px;flex-wrap:wrap }
+.badges span { padding:4px 14px;border-radius:20px;font-size:14px;background:#e1efdf;color:#285530 }
+.badges span:nth-child(2) { background:#edf0f2;color:#49545d }
+.badges span:nth-child(3) { background:#fff0d9;color:#80540b }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #b56a16; outline-offset: 4px; }

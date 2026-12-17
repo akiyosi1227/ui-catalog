@@ -1,0 +1,10 @@
+.demo-next-article { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-next-article, .demo-next-article * { box-sizing: border-box; }
+
+.demo-next-article a { color: #344c3b; text-underline-offset: 3px; }
+.demo-next-article .stack { display: grid; gap: 4px; }
+.demo-next-article .linkbox, .demo-next-article .current { display: inline-block; border: 1px solid #a8ad9d; border-radius: 7px; padding: 5px 9px; background: #fffdf8; }
+.demo-next-article .current { background: #e1e8dc; }
+.demo-next-article .rule { border-top: 1px solid #a8ad9d; padding-top: 8px; }
+.demo-next-article .demo-targets { margin-top: 8px; font-size: .72rem; color: #555f53; }
+.demo-next-article [id]:target { background: #e1e8dc; outline: 1px solid #64826b; }

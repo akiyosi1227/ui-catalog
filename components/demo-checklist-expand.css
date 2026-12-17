@@ -1,0 +1,10 @@
+.demo-checklist-expand { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-checklist-expand, .demo-checklist-expand * { box-sizing: border-box; }
+
+.demo-checklist-expand details, .demo-checklist-expand fieldset { border: 1px solid #b9bdad; border-radius: 7px; background: #fffdf8; padding: 5px 9px; margin: 0; }
+.demo-checklist-expand details details, .demo-checklist-expand .stack details + details { margin-top: 4px; }
+.demo-checklist-expand summary, .demo-checklist-expand button { cursor: pointer; font-weight: 700; }
+.demo-checklist-expand p { margin: 5px 0 0; }
+.demo-checklist-expand label { display: block; }
+.demo-checklist-expand input { accent-color: #3e5645; }
+.demo-checklist-expand button, .demo-checklist-expand [popover] { border: 1px solid #78917b; border-radius: 7px; background: #fffdf8; padding: 5px 9px; color: inherit; }

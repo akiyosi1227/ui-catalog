@@ -1,0 +1,8 @@
+.button-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.button { font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; transition: background-color .15s; }
+.button-primary { background: #214e42; color: #fff; }
+.button-primary:hover { background: #153c31; }
+.button-secondary { background: #fff; color: #214e42; border-color: #b9c9c1; }
+.button-secondary:hover { background: #edf3ee; }
+.button:focus-visible { outline: 3px solid #b56a16; outline-offset: 4px; }
+.button:disabled { background: #dce3de; color: #68756d; cursor: not-allowed; }

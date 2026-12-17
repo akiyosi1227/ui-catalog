@@ -1,0 +1,10 @@
+.demo-privacy-toggle { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-privacy-toggle, .demo-privacy-toggle * { box-sizing: border-box; }
+
+.demo-privacy-toggle details, .demo-privacy-toggle fieldset { border: 1px solid #b9bdad; border-radius: 7px; background: #fffdf8; padding: 5px 9px; margin: 0; }
+.demo-privacy-toggle details details, .demo-privacy-toggle .stack details + details { margin-top: 4px; }
+.demo-privacy-toggle summary, .demo-privacy-toggle button { cursor: pointer; font-weight: 700; }
+.demo-privacy-toggle p { margin: 5px 0 0; }
+.demo-privacy-toggle label { display: block; }
+.demo-privacy-toggle input { accent-color: #3e5645; }
+.demo-privacy-toggle button, .demo-privacy-toggle [popover] { border: 1px solid #78917b; border-radius: 7px; background: #fffdf8; padding: 5px 9px; color: inherit; }

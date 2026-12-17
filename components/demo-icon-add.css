@@ -1,0 +1,14 @@
+.demo-icon-add { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-icon-add, .demo-icon-add * { box-sizing: border-box; }
+
+.demo-icon-add button { border: 1px solid #3e5645; border-radius: 8px; background: #3e5645; color: #fffdf8; padding: 9px 14px; font: inherit; font-weight: 700; cursor: pointer; transition: transform 120ms ease, background 120ms ease; }
+.demo-icon-add button:hover:not(:disabled) { filter: brightness(1.12); }
+.demo-icon-add button:active:not(:disabled) { transform: translateY(2px); }
+.demo-icon-add .outline, .demo-icon-add .quiet, .demo-icon-add .dashed { background: #fffdf8; color: #3e5645; }
+.demo-icon-add .quiet { border-color: transparent; text-decoration: underline; }
+.demo-icon-add .pill { border-radius: 999px; }
+.demo-icon-add .raised { box-shadow: 0 4px #26382d; }
+.demo-icon-add .danger { background: #864b3b; border-color: #864b3b; }
+.demo-icon-add .dashed { border-style: dashed; }
+.demo-icon-add .wide { width: 100%; }
+.demo-icon-add button:disabled { opacity: .55; cursor: default; }

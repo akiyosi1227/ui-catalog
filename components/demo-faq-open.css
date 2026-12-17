@@ -1,0 +1,10 @@
+.demo-faq-open { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-faq-open, .demo-faq-open * { box-sizing: border-box; }
+
+.demo-faq-open details, .demo-faq-open fieldset { border: 1px solid #b9bdad; border-radius: 7px; background: #fffdf8; padding: 5px 9px; margin: 0; }
+.demo-faq-open details details, .demo-faq-open .stack details + details { margin-top: 4px; }
+.demo-faq-open summary, .demo-faq-open button { cursor: pointer; font-weight: 700; }
+.demo-faq-open p { margin: 5px 0 0; }
+.demo-faq-open label { display: block; }
+.demo-faq-open input { accent-color: #3e5645; }
+.demo-faq-open button, .demo-faq-open [popover] { border: 1px solid #78917b; border-radius: 7px; background: #fffdf8; padding: 5px 9px; color: inherit; }

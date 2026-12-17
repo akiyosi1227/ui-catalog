@@ -1,0 +1,3 @@
+.breadcrumb ol { display:flex;gap:12px;flex-wrap:wrap;list-style:none;margin:0;padding:0 }
+.breadcrumb li+li:before { content:' / ';color:#829085;margin-right:12px }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #b56a16; outline-offset: 4px; }

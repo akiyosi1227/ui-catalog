@@ -1,0 +1,13 @@
+.demo-compact-stat { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-compact-stat, .demo-compact-stat * { box-sizing: border-box; }
+
+.demo-compact-stat :is(p,dl,figure,blockquote) { margin: 0; }
+.demo-compact-stat .metric { font-size: 1.75rem; font-weight: 750; }
+.demo-compact-stat dd { margin-inline-start: 12px; }
+.demo-compact-stat blockquote { border-inline-start: 3px solid #78917b; padding-inline-start: 9px; }
+.demo-compact-stat .current, .demo-compact-stat .warm { display: inline-block; border-radius: 7px; background: #f2e2ce; padding: 4px 8px; }
+.demo-compact-stat .plain { margin: 0; padding: 0; list-style: none; }
+.demo-compact-stat li, .demo-compact-stat :is(th,td) { border-bottom: 1px solid #c9c6b9; padding: 3px 6px; text-align: start; }
+.demo-compact-stat time { font-variant-numeric: tabular-nums; }
+.demo-compact-stat .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.demo-compact-stat .sage { background: #78917b; } .demo-compact-stat .terra { background: #b37c62; } .demo-compact-stat .sand { background: #bbab87; }

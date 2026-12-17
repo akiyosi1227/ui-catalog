@@ -1,0 +1,10 @@
+.demo-popover-menu { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-popover-menu, .demo-popover-menu * { box-sizing: border-box; }
+
+.demo-popover-menu details, .demo-popover-menu fieldset { border: 1px solid #b9bdad; border-radius: 7px; background: #fffdf8; padding: 5px 9px; margin: 0; }
+.demo-popover-menu details details, .demo-popover-menu .stack details + details { margin-top: 4px; }
+.demo-popover-menu summary, .demo-popover-menu button { cursor: pointer; font-weight: 700; }
+.demo-popover-menu p { margin: 5px 0 0; }
+.demo-popover-menu label { display: block; }
+.demo-popover-menu input { accent-color: #3e5645; }
+.demo-popover-menu button, .demo-popover-menu [popover] { border: 1px solid #78917b; border-radius: 7px; background: #fffdf8; padding: 5px 9px; color: inherit; }

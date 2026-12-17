@@ -1,0 +1,13 @@
+.demo-profile-tile { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-profile-tile, .demo-profile-tile * { box-sizing: border-box; }
+
+.demo-profile-tile :is(p,dl,figure,blockquote) { margin: 0; }
+.demo-profile-tile .metric { font-size: 1.75rem; font-weight: 750; }
+.demo-profile-tile dd { margin-inline-start: 12px; }
+.demo-profile-tile blockquote { border-inline-start: 3px solid #78917b; padding-inline-start: 9px; }
+.demo-profile-tile .current, .demo-profile-tile .warm { display: inline-block; border-radius: 7px; background: #f2e2ce; padding: 4px 8px; }
+.demo-profile-tile .plain { margin: 0; padding: 0; list-style: none; }
+.demo-profile-tile li, .demo-profile-tile :is(th,td) { border-bottom: 1px solid #c9c6b9; padding: 3px 6px; text-align: start; }
+.demo-profile-tile time { font-variant-numeric: tabular-nums; }
+.demo-profile-tile .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.demo-profile-tile .sage { background: #78917b; } .demo-profile-tile .terra { background: #b37c62; } .demo-profile-tile .sand { background: #bbab87; }

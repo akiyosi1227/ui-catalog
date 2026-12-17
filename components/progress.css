@@ -1,0 +1,4 @@
+.progress { max-width:440px }
+.progress label { display:flex;justify-content:space-between }
+.progress progress { width:100%;height:16px;accent-color:#214e42 }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #b56a16; outline-offset: 4px; }

@@ -1,0 +1,14 @@
+.demo-shadow-action { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-shadow-action, .demo-shadow-action * { box-sizing: border-box; }
+
+.demo-shadow-action button { border: 1px solid #3e5645; border-radius: 8px; background: #3e5645; color: #fffdf8; padding: 9px 14px; font: inherit; font-weight: 700; cursor: pointer; transition: transform 120ms ease, background 120ms ease; }
+.demo-shadow-action button:hover:not(:disabled) { filter: brightness(1.12); }
+.demo-shadow-action button:active:not(:disabled) { transform: translateY(2px); }
+.demo-shadow-action .outline, .demo-shadow-action .quiet, .demo-shadow-action .dashed { background: #fffdf8; color: #3e5645; }
+.demo-shadow-action .quiet { border-color: transparent; text-decoration: underline; }
+.demo-shadow-action .pill { border-radius: 999px; }
+.demo-shadow-action .raised { box-shadow: 0 4px #26382d; }
+.demo-shadow-action .danger { background: #864b3b; border-color: #864b3b; }
+.demo-shadow-action .dashed { border-style: dashed; }
+.demo-shadow-action .wide { width: 100%; }
+.demo-shadow-action button:disabled { opacity: .55; cursor: default; }

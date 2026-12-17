@@ -1,0 +1,14 @@
+.demo-wide-action { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-wide-action, .demo-wide-action * { box-sizing: border-box; }
+
+.demo-wide-action button { border: 1px solid #3e5645; border-radius: 8px; background: #3e5645; color: #fffdf8; padding: 9px 14px; font: inherit; font-weight: 700; cursor: pointer; transition: transform 120ms ease, background 120ms ease; }
+.demo-wide-action button:hover:not(:disabled) { filter: brightness(1.12); }
+.demo-wide-action button:active:not(:disabled) { transform: translateY(2px); }
+.demo-wide-action .outline, .demo-wide-action .quiet, .demo-wide-action .dashed { background: #fffdf8; color: #3e5645; }
+.demo-wide-action .quiet { border-color: transparent; text-decoration: underline; }
+.demo-wide-action .pill { border-radius: 999px; }
+.demo-wide-action .raised { box-shadow: 0 4px #26382d; }
+.demo-wide-action .danger { background: #864b3b; border-color: #864b3b; }
+.demo-wide-action .dashed { border-style: dashed; }
+.demo-wide-action .wide { width: 100%; }
+.demo-wide-action button:disabled { opacity: .55; cursor: default; }

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI部品カタログ</title>
+
+<link rel="stylesheet" href="catalog.css?v=20261216-13">
+<link rel="stylesheet" href="catalog-forms.css?v=20261214">
+<header class="site-header" id="top">
+  <div class="shell site-header-inner">
+    <h1 class="site-brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      UI部品カタログ
+    </h1>
+    <nav class="site-nav" aria-label="カタログの操作">
+      <a class="json-link" href="catalog.json" aria-label="部品一覧をJSONで開く">JSON</a>
+      <a class="action-link action-primary" href="#add-panel" aria-controls="add-panel" aria-expanded="false">
+        <span aria-hidden="true">＋</span> 部品を追加
+      </a>
+    </nav>
+  </div>
+</header>
+<main class="shell">
+<details id="add-panel">
+  <summary>部品を追加</summary>
+  <form id="add-form">
+    <fieldset class="form-section">
+      <legend>ソースコード</legend>
+      <div class="code-fields">
+        <label class="code-field" for="html-source">
+          <span class="field-title">HTML <small>必須</small></span>
+          <textarea id="html-source" name="html" required spellcheck="false"
+            placeholder="HTMLを貼り付け"></textarea>
+        </label>
+        <label class="code-field" for="css-source">
+          <span class="field-title">CSS <small>任意</small></span>
+          <textarea id="css-source" name="css" spellcheck="false"
+            placeholder="CSSを貼り付け"></textarea>
+        </label>
+        <label class="code-field" for="js-source">
+          <span class="field-title">JavaScript <small>任意</small></span>
+          <textarea id="js-source" name="js" spellcheck="false"
+            placeholder="JavaScriptを貼り付け"></textarea>
+        </label>
+      </div>
+      <details class="combined-import">
+        <summary>HTML一式から取り込む</summary>
+        <label for="combined">
+          まとめて貼り付け
+          <textarea id="combined" spellcheck="false"
+            placeholder="styleタグやscriptタグを含むHTML"></textarea>
+        </label>
+        <button type="button" id="split-button">3つの入力欄に分ける</button>
+      </details>
+      <div class="actions">
+        <button type="button" id="preview-button">プレビューを確認</button>
+      </div>
+      <p class="preview-note">プレビューでは、貼り付けたJavaScriptが実行されます。</p>
+      <div id="draft-preview"></div>
+    </fieldset>
+
+    <fieldset class="form-section">
+      <legend>部品の情報</legend>
+      <label for="component-name">
+        <span class="field-title">部品名 <small>必須</small></span>
+        <input id="component-name" name="name" required maxlength="200" placeholder="例：保存ボタン">
+      </label>
+      <label for="component-purpose">
+        <span class="field-title">用途 <small>任意</small></span>
+        <input id="component-purpose" name="purpose" placeholder="例：設定の変更を保存する">
+      </label>
+      <label for="component-category">
+        機能カテゴリ
+        <select id="component-category" name="category">
+          <option value="uncategorized">未分類</option>
+        </select>
+      </label>
+      <details class="component-notes">
+        <summary>使い方・参考情報（任意）</summary>
+        <label for="component-usage">
+          使い方
+          <textarea id="component-usage" name="usage" rows="2">HTML・CSS・JSを確認し、アプリの構成に合わせて組み込む。</textarea>
+        </label>
+        <label for="component-behavior">
+          動作の説明
+          <textarea id="component-behavior" name="behavior" rows="2">貼り付けたコードのサンプル。利用前に動作を確認してください。</textarea>
+        </label>
+        <label for="component-source-url">
+          参考URL
+          <input id="component-source-url" name="source_url" type="url" placeholder="https://...">
+        </label>
+        <label for="component-license">
+          利用条件・ライセンス
+          <input id="component-license" name="license" placeholder="例：MIT / 自作">
+        </label>
+      </details>
+    </fieldset>
+
+    <div class="actions save-actions">
+      <button type="submit" class="primary" id="save-button">カタログに保存</button>
+      <p id="form-status" role="status"></p>
+    </div>
+  </form>
+</details>
+<section class="catalog-collection" id="collection" aria-labelledby="collection-title">
+  <div class="collection-title">
+    <h2 id="collection-title">部品一覧</h2>
+    <p id="catalog-status" role="status">カタログを読み込んでいます。</p>
+    <label class="component-search">
+      <span class="sr-only">部品名や用途で検索</span>
+      <input type="search" id="component-search" placeholder="部品名・用途で検索" aria-controls="components" disabled>
+    </label>
+  </div>
+  <nav class="category-jump" id="category-jump" aria-label="カテゴリへ移動" hidden></nav>
+  <div class="catalog-results">
+    <div id="components"></div>
+    <p id="catalog-empty" hidden>検索に一致する部品はありません。<button type="button" id="clear-catalog-search">検索をクリア</button></p>
+  </div>
+</section>
+<section class="detail-page" id="component-detail" aria-labelledby="component-detail-title" hidden>
+  <a class="detail-back" id="detail-back" href="index.html"><span aria-hidden="true">←</span> 一覧に戻る</a>
+  <div class="detail-header">
+    <div>
+      <p class="detail-category" id="component-detail-category"></p>
+      <h2 id="component-detail-title" tabindex="-1"></h2>
+    </div>
+    <button type="button" id="detail-delete" class="component-delete" hidden>削除</button>
+  </div>
+  <p id="component-detail-purpose"></p>
+  <div class="detail-layout" id="detail-layout" hidden>
+    <section class="detail-preview-panel" aria-labelledby="detail-preview-title">
+      <h3 id="detail-preview-title">プレビュー</h3>
+      <div id="detail-preview-frame"></div>
+    </section>
+    <section class="detail-reference-panel" aria-labelledby="detail-reference-title">
+      <h3 id="detail-reference-title">使い方・コード</h3>
+      <div id="detail-reference-content" class="component-reference"></div>
+    </section>
+  </div>
+</section>
+<aside id="ai-selection" class="ai-selection" aria-label="AIに渡す部品" hidden>
+  <div class="ai-selection-inner">
+    <details id="ai-selection-review" class="ai-selection-review">
+      <summary id="ai-selection-count"></summary>
+      <ul id="ai-selection-list"></ul>
+    </details>
+    <button type="button" id="ai-selection-clear" class="ai-selection-clear">選択解除</button>
+    <button type="button" id="ai-selection-copy" class="ai-selection-copy">AIに渡す</button>
+  </div>
+</aside>
+<p id="ai-copy-status" class="sr-only" role="status"></p>
+<dialog id="ai-handoff-dialog" class="catalog-dialog" aria-labelledby="ai-handoff-title">
+  <div class="catalog-dialog-header">
+    <h2 id="ai-handoff-title">AIに渡す依頼文</h2>
+    <form method="dialog"><button type="submit">閉じる</button></form>
+  </div>
+  <p id="ai-handoff-help" class="catalog-dialog-description">選択した文をコピーして、AIのチャットに貼り付けてください。</p>
+  <textarea id="ai-handoff-text" aria-labelledby="ai-handoff-title" aria-describedby="ai-handoff-help" rows="10" readonly autofocus></textarea>
+</dialog>
+<dialog id="delete-component-dialog" aria-labelledby="delete-component-title" aria-describedby="delete-component-description">
+  <form method="dialog" id="delete-component-form">
+    <h2 id="delete-component-title">部品を一覧から削除しますか？</h2>
+    <p id="delete-component-description"></p>
+    <p id="delete-component-status" role="alert"></p>
+    <div class="actions delete-actions">
+      <button type="submit" id="cancel-component-delete" autofocus>キャンセル</button>
+      <button type="submit" id="confirm-component-delete">削除する</button>
+    </div>
+  </form>
+</dialog>
+<footer class="site-footer">
+  <a href="README.md">カタログの使い方</a>
+  <a href="AGENTS.md">AIへの指示</a>
+  <a href="#top">ページ上部へ <span aria-hidden="true">↑</span></a>
+</footer></main>
+<script src="catalog.js?v=20261216-7" defer></script></html>

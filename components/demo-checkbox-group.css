@@ -1,0 +1,10 @@
+.demo-checkbox-group { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-checkbox-group, .demo-checkbox-group * { box-sizing: border-box; }
+
+.demo-checkbox-group details, .demo-checkbox-group fieldset { border: 1px solid #b9bdad; border-radius: 7px; background: #fffdf8; padding: 5px 9px; margin: 0; }
+.demo-checkbox-group details details, .demo-checkbox-group .stack details + details { margin-top: 4px; }
+.demo-checkbox-group summary, .demo-checkbox-group button { cursor: pointer; font-weight: 700; }
+.demo-checkbox-group p { margin: 5px 0 0; }
+.demo-checkbox-group label { display: block; }
+.demo-checkbox-group input { accent-color: #3e5645; }
+.demo-checkbox-group button, .demo-checkbox-group [popover] { border: 1px solid #78917b; border-radius: 7px; background: #fffdf8; padding: 5px 9px; color: inherit; }

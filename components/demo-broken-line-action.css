@@ -1,0 +1,14 @@
+.demo-broken-line-action { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-broken-line-action, .demo-broken-line-action * { box-sizing: border-box; }
+
+.demo-broken-line-action button { border: 1px solid #3e5645; border-radius: 8px; background: #3e5645; color: #fffdf8; padding: 9px 14px; font: inherit; font-weight: 700; cursor: pointer; transition: transform 120ms ease, background 120ms ease; }
+.demo-broken-line-action button:hover:not(:disabled) { filter: brightness(1.12); }
+.demo-broken-line-action button:active:not(:disabled) { transform: translateY(2px); }
+.demo-broken-line-action .outline, .demo-broken-line-action .quiet, .demo-broken-line-action .dashed { background: #fffdf8; color: #3e5645; }
+.demo-broken-line-action .quiet { border-color: transparent; text-decoration: underline; }
+.demo-broken-line-action .pill { border-radius: 999px; }
+.demo-broken-line-action .raised { box-shadow: 0 4px #26382d; }
+.demo-broken-line-action .danger { background: #864b3b; border-color: #864b3b; }
+.demo-broken-line-action .dashed { border-style: dashed; }
+.demo-broken-line-action .wide { width: 100%; }
+.demo-broken-line-action button:disabled { opacity: .55; cursor: default; }

@@ -1,0 +1,189 @@
+.neon-navigation {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: clamp(14px, 4vw, 28px);
+  border: 1px solid #3d3655;
+  border-radius: 20px;
+  background: #151122;
+  color: #f6f1ff;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+.neon-navigation [data-tone="cyan"],
+.neon-navigation[data-tone="cyan"] { --neon-rgb: 91 238 248; }
+.neon-navigation [data-tone="pink"],
+.neon-navigation[data-tone="pink"] { --neon-rgb: 255 105 207; }
+.neon-navigation [data-tone="violet"],
+.neon-navigation[data-tone="violet"] { --neon-rgb: 187 155 255; }
+
+.neon-navigation h2 {
+  margin: 0 0 15px;
+  color: #f6f1ff;
+  font-size: clamp(19px, 3vw, 27px);
+  font-weight: 650;
+  letter-spacing: 0.025em;
+}
+
+.neon-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1.6vw, 12px);
+}
+
+.neon-tab {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  min-height: 63px;
+  padding: 10px 3px;
+  border: 1px solid #514763;
+  border-radius: 11px;
+  background: #211a31;
+  color: #e2d9f0;
+  font: 650 clamp(10px, 2.8vw, 13px)/1.25 system-ui, sans-serif;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.neon-tab:hover,
+.neon-tab[aria-selected="true"] {
+  border-color: rgb(var(--neon-rgb) / 0.85);
+  color: #fff;
+}
+
+.neon-tab[aria-selected="true"] {
+  background: #292338;
+  box-shadow: 0 0 16px rgb(var(--neon-rgb) / 0.28), inset 0 0 12px rgb(var(--neon-rgb) / 0.13);
+}
+
+.neon-tab[aria-selected="true"]::after {
+  position: absolute;
+  right: 30%;
+  bottom: -1px;
+  left: 30%;
+  height: 3px;
+  border-radius: 5px;
+  background: rgb(var(--neon-rgb));
+  box-shadow: 0 0 11px rgb(var(--neon-rgb));
+  content: "";
+  animation: neon-bar 410ms ease-out both;
+}
+
+.neon-tab:focus-visible,
+.neon-panel:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.neon-icon {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: rgb(var(--neon-rgb));
+}
+
+.neon-icon::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.neon-icon--overview::before {
+  width: 100%;
+  height: 1px;
+  border-radius: 0;
+  transform: translateY(-2px);
+}
+
+.neon-icon--activity::before {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+.neon-icon--overview {
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+}
+
+.neon-icon--activity {
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.neon-icon--settings {
+  width: 14px;
+  height: 14px;
+  margin: 1px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  rotate: 45deg;
+}
+
+.neon-tab[aria-selected="true"] .neon-icon {
+  animation: neon-icon-switch 370ms ease-out both;
+  filter: drop-shadow(0 0 5px rgb(var(--neon-rgb) / 0.8));
+}
+
+.neon-panel {
+  position: relative;
+  overflow: hidden;
+  margin-top: 15px;
+  padding: 11px 13px;
+  border: 1px solid #514763;
+  border-left: 3px solid rgb(var(--neon-rgb));
+  border-radius: 9px;
+  background: #171323;
+}
+
+.neon-panel:not([hidden])::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgb(var(--neon-rgb) / .09);
+  content: "";
+  animation: neon-sweep 520ms ease-out both;
+}
+
+.neon-panel h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: #f6f1ff;
+}
+
+.neon-panel p {
+  margin: 0;
+  color: #c7bed7;
+  font-size: 12px;
+}
+
+@keyframes neon-bar {
+  0% { opacity: 0.25; transform: scaleX(0.12); }
+  68% { opacity: 1; transform: scaleX(1.2); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes neon-icon-switch {
+  0% { translate: -4px 0; }
+  24% { translate: 3px -2px; }
+  48% { translate: -1px 1px; }
+  100% { translate: 0; }
+}
+
+@keyframes neon-sweep {
+  0% { opacity: 1; transform: translateX(-100%); }
+  100% { opacity: 0; transform: translateX(65%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-tab,
+  .neon-tab[aria-selected="true"]::after,
+  .neon-tab[aria-selected="true"] .neon-icon,
+  .neon-panel:not([hidden])::after { animation: none; transition: none; }
+  .neon-panel:not([hidden])::after { content: none; }
+}

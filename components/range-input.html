@@ -1,0 +1,13 @@
+<section class="quality-demo">
+  <div class="quality-title">
+    <label for="image-quality">画像の品質</label>
+    <output for="image-quality">75%</output>
+  </div>
+  <p id="image-quality-help">品質を上げると、画像ファイルが大きくなります。</p>
+  <input id="image-quality" type="range" min="25" max="100" step="5" value="75"
+    aria-describedby="image-quality-help" aria-valuetext="75%">
+  <div class="quality-endpoints" aria-hidden="true">
+    <span>軽量</span>
+    <span>高画質</span>
+  </div>
+</section>

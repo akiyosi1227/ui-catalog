@@ -1,0 +1,8 @@
+.switch { display:flex;gap:14px;align-items:center;cursor:pointer;position:relative }
+.switch input { position:absolute;opacity:0;width:44px;height:26px }
+.switch span { display:block;width:44px;height:26px;border-radius:20px;background:#a3afa6;padding:3px }
+.switch span:before { content:'';display:block;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s }
+.switch input:checked+span { background:#214e42 }
+.switch input:checked+span:before { transform:translateX(18px) }
+.switch input:focus-visible+span { outline:3px solid #b56a16;outline-offset:4px }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #b56a16; outline-offset: 4px; }

@@ -1,0 +1,13 @@
+.demo-field-error { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-field-error, .demo-field-error * { box-sizing: border-box; }
+
+.demo-field-error p, .demo-field-error ul { margin: 0 0 6px; }
+.demo-field-error :is(.status,.warm) { border-radius: 7px; padding: 8px 10px; background: #e1e8dc; }
+.demo-field-error .warm { background: #f2e2ce; }
+.demo-field-error .error { color: #863e31; }
+.demo-field-error label { display: grid; gap: 4px; }
+.demo-field-error input, .demo-field-error button { border: 1px solid #9e796b; border-radius: 6px; background: #fffdf8; color: inherit; padding: 5px 8px; font: inherit; }
+.demo-field-error .plain { list-style: none; padding: 0; }
+.demo-field-error .skeleton { display: block; height: 10px; margin-top: 5px; border-radius: 8px; background: #c7d0c3; }
+.demo-field-error .short { width: 64%; }
+.demo-field-error .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid #b9c8b4; border-top-color: #3e5645; border-radius: 50%; }

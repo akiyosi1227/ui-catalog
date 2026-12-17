@@ -1,0 +1,10 @@
+.demo-grouped-questions { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-grouped-questions, .demo-grouped-questions * { box-sizing: border-box; }
+
+.demo-grouped-questions details, .demo-grouped-questions fieldset { border: 1px solid #b9bdad; border-radius: 7px; background: #fffdf8; padding: 5px 9px; margin: 0; }
+.demo-grouped-questions details details, .demo-grouped-questions .stack details + details { margin-top: 4px; }
+.demo-grouped-questions summary, .demo-grouped-questions button { cursor: pointer; font-weight: 700; }
+.demo-grouped-questions p { margin: 5px 0 0; }
+.demo-grouped-questions label { display: block; }
+.demo-grouped-questions input { accent-color: #3e5645; }
+.demo-grouped-questions button, .demo-grouped-questions [popover] { border: 1px solid #78917b; border-radius: 7px; background: #fffdf8; padding: 5px 9px; color: inherit; }

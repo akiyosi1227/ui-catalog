@@ -1,0 +1,10 @@
+.demo-scroll-top-link { width: min(100%, 24rem); padding: 12px; color: #29352c; font: 0.9rem/1.45 system-ui, sans-serif; }
+.demo-scroll-top-link, .demo-scroll-top-link * { box-sizing: border-box; }
+
+.demo-scroll-top-link a { color: #344c3b; text-underline-offset: 3px; }
+.demo-scroll-top-link .stack { display: grid; gap: 4px; }
+.demo-scroll-top-link .linkbox, .demo-scroll-top-link .current { display: inline-block; border: 1px solid #a8ad9d; border-radius: 7px; padding: 5px 9px; background: #fffdf8; }
+.demo-scroll-top-link .current { background: #e1e8dc; }
+.demo-scroll-top-link .rule { border-top: 1px solid #a8ad9d; padding-top: 8px; }
+.demo-scroll-top-link .demo-targets { margin-top: 8px; font-size: .72rem; color: #555f53; }
+.demo-scroll-top-link [id]:target { background: #e1e8dc; outline: 1px solid #64826b; }
