@@ -277,7 +277,29 @@ function spread(at) {
   if (pages[at] === cover) return [cover];
   return pages.slice(at, at + widthInPages());
 }
+// Keep the spine fixed while the block of paper moves from right to left.
+function setThickness(open) {
+  const folios = open.filter(page => page.dataset.folio).map(page => Number(page.dataset.folio));
+  const total = catalogComponents.size;
+  const ratio = folios.length && total > 1 ? (Math.min(...folios)-1) / (total-1) : 0;
+  stage.style.setProperty('--read', ratio.toFixed(4));
+}
+
+// Sample both curved edges of a sheet. Only the outline bends, so controls
+// and sandboxed previews remain live throughout a turn.
+function paperCurve(side, bend) {
+  const top = [], bottom = [];
+  for (let i = 0; i <= 16; i++) {
+    const t = i/16;
+    const x = (side > 0 ? t : 1-t)*100;
+    const y = (Math.sin(t*Math.PI)*bend).toFixed(2);
+    top.push(x+'% '+y+'px');
+    bottom.unshift(x+'% calc(100% - '+y+'px)');
+  }
+  return 'polygon('+top.concat(bottom).join(',')+')';
+}
 function display(at) {
+  if (drag) releaseGrip();
   turn?.cancel();
   turn = null;
   const start = firstSpread();
@@ -286,6 +308,7 @@ function display(at) {
   const open = spread(position);
   const closed = open[0] === cover;
   stage.classList.toggle('closed', closed);
+  setThickness(open);
   chapterTabs.hidden = closed;
   collection.querySelector('.book-controls').hidden = closed || !open.length;
   collection.querySelector('.book-hint').hidden = closed || !open.length;
@@ -338,7 +361,12 @@ function move(direction, progress = 0) {
   const duration = 500;
   const effects = [];
   function rotate(leaf, from, to, delay, origin) {
-    const animation = leaf.animate([{transform:'rotateY('+from+'deg)'},{transform:'rotateY('+to+'deg)'}],
+    const side = origin === 'left' ? 1 : -1;
+    const frames = [0, .5, 1].map(t => ({
+      transform: 'rotateY('+(from+(to-from)*t)+'deg)',
+      clipPath: paperCurve(side, leaf === cover ? 0 : 15*Math.sin(Math.PI*t))
+    }));
+    const animation = leaf.animate(frames,
       {duration:duration/2, delay, fill:'both', easing:delay ? 'ease-out' : 'ease-in'});
     leaf.style.transformOrigin = origin;
     leaf.style.zIndex = '4';
@@ -388,34 +416,44 @@ document.addEventListener('keydown', event => {
     move(event.key === 'ArrowLeft' ? -1 : 1);
   }
 });
+function releaseGrip() {
+  const {leaf,edge} = drag;
+  drag = null;
+  edge.classList.remove('gripping');
+  delete leaf.dataset.grip;
+  for (const key of ['transform','transform-origin','z-index','clip-path','--grip-y']) {
+    leaf.style.removeProperty(key);
+  }
+}
 edges.forEach((edge,i) => {
   const direction = i ? 1 : -1;
   edge.onpointerdown = event => {
-    if (!event.isPrimary || event.button !== 0 || drag) return;
+    if (!event.isPrimary || event.button !== 0 || drag || edge.disabled) return;
     turn?.cancel();
     edge.setPointerCapture(event.pointerId);
     const leaf = spread(position).at(i ? -1 : 0);
-    const underneath = spread(adjacent(direction)).at(i ? -1 : 0);
-    underneath.classList.toggle('verso', single.matches || !i);
-    underneath.hidden = underneath === cover && !single.matches;
-    underneath.loadPreview?.();
-    drag = {leaf, underneath, x:event.clientX, fraction:0};
+    const bounds = leaf.getBoundingClientRect();
+    const y = Math.max(30,Math.min(bounds.height-30,(event.clientY ?? bounds.bottom)-bounds.top));
+    drag = {leaf,edge,x:event.clientX,fraction:0,id:event.pointerId};
+    edge.classList.add('gripping');
+    if (reducedMotion.matches) return;
     leaf.style.transformOrigin = i ? 'left' : 'right';
     leaf.style.zIndex = '3';
+    if (leaf !== cover) {
+      leaf.dataset.grip = i ? 'right' : 'left';
+      leaf.style.setProperty('--grip-y',y+'px');
+      leaf.style.clipPath = paperCurve(direction,10);
+    }
   };
   edge.onpointermove = event => {
-    if (!drag || !edge.hasPointerCapture(event.pointerId)) return;
+    if (drag?.edge !== edge || !edge.hasPointerCapture(event.pointerId)) return;
     drag.fraction = Math.min(1, Math.max(0, (drag.x-event.clientX)*direction/drag.leaf.offsetWidth));
     if (!reducedMotion.matches) drag.leaf.style.transform = 'rotateY('+(-direction*drag.fraction*90)+'deg)';
   };
-  edge.onpointerup = edge.onlostpointercapture = event => {
-    if (!drag) return;
-    const {leaf,underneath,x,fraction} = drag;
-    underneath.hidden = true;
-    drag = null;
-    leaf.style.removeProperty('transform');
-    leaf.style.removeProperty('transform-origin');
-    leaf.style.removeProperty('z-index');
+  edge.onpointerup = edge.onpointercancel = edge.onlostpointercapture = event => {
+    if (drag?.edge !== edge || drag.id !== event.pointerId) return;
+    const {x,fraction} = drag;
+    releaseGrip();
     if (event.type === 'pointerup' && (fraction > .12 || Math.abs(x-event.clientX)<6)) move(direction, fraction/2);
   };
 });
