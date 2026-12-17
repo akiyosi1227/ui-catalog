@@ -267,16 +267,31 @@ function updateSaved() {
   savedLink.textContent = 'しおり ' + [...saved].filter(id => catalogComponents.has(id)).length;
   savedLink.setAttribute('aria-pressed', String(savedOnly));
 }
+// The front cover stands alone. Filtered results start directly with a spread.
+function firstSpread() { return pages[0] === cover ? 1 : 0; }
+function adjacent(direction) {
+  if (firstSpread() && (position === 0 || (position === 1 && direction < 0))) return position + direction;
+  return position + direction * widthInPages();
+}
 function spread(at) {
+  if (pages[at] === cover) return [cover];
   return pages.slice(at, at + widthInPages());
 }
 function display(at) {
   turn?.cancel();
   turn = null;
-  position = Math.max(0, Math.floor(Math.min(at, pages.length - 1) / widthInPages()) * widthInPages());
+  const start = firstSpread();
+  const target = Math.min(at, pages.length - 1);
+  position = target < start ? 0 : target - (target - start) % widthInPages();
   const open = spread(position);
+  const closed = open[0] === cover;
+  stage.classList.toggle('closed', closed);
+  chapterTabs.hidden = closed;
+  collection.querySelector('.book-controls').hidden = closed || !open.length;
+  collection.querySelector('.book-hint').hidden = closed || !open.length;
+  const activeChapter = pages[target]?.dataset.category ?? open.find(leaf => leaf.dataset.category)?.dataset.category;
   for (const tab of chapterTabs.children) {
-    if (open.some(leaf => leaf.dataset.category === tab.dataset.category)) {
+    if (activeChapter === tab.dataset.category) {
       tab.setAttribute('aria-current', 'location');
     } else tab.removeAttribute('aria-current');
   }
@@ -288,27 +303,32 @@ function display(at) {
     if (side >= 0) leaf.loadPreview?.();
   }
   stage.hidden = !open.length;
-  collection.querySelector('.book-controls').hidden = !open.length;
-  collection.querySelector('.book-hint').hidden = !open.length;
+
   prev.disabled = edges[0].disabled = !position;
-  next.disabled = edges[1].disabled = position + widthInPages() >= pages.length;
+  next.disabled = edges[1].disabled = adjacent(1) >= pages.length;
   const numbers = open.filter(p => p.matches('.sample')).map(p => p.dataset.folio);
   byId('folio').textContent = numbers.length ? numbers.join(' – ') + ' / ' + catalogComponents.size :
     open.map(p => p === cover ? '表紙' : '目次').join(' ・ ');
 }
 function move(direction, progress = 0) {
-  const at = position + direction * widthInPages();
+  const at = adjacent(direction);
   if (at < 0 || at >= pages.length) return;
   const old = spread(position);
   const moveFocus = old.some(leaf => leaf.contains(document.activeElement));
   const front = direction > 0 ? old.at(-1) : old[0];
   display(at);
-  if (moveFocus) {
+  if (moveFocus || pages[position] === cover) {
     const destination = pages[position];
     destination.tabIndex = -1;
     destination.focus({preventScroll:true});
   }
   if (reducedMotion.matches) return;
+  if (!single.matches && pages[position] === cover) {
+    cover.animate([{transform:'rotateY(-84deg)'},{transform:'rotateY(0deg)'}],
+      {duration:350,easing:'ease-out'});
+    return;
+  }
+  if (front === cover && !single.matches) front.classList.remove('verso');
   const back = single.matches ? null : spread(position)[direction > 0 ? 0 : 1];
   const stationary = old.find(leaf => leaf !== front);
   if (stationary) {
@@ -374,10 +394,10 @@ edges.forEach((edge,i) => {
     if (!event.isPrimary || event.button !== 0 || drag) return;
     turn?.cancel();
     edge.setPointerCapture(event.pointerId);
-    const leaf = spread(position)[single.matches ? 0 : i];
-    const underneath = spread(position + direction * widthInPages())[single.matches ? 0 : i];
+    const leaf = spread(position).at(i ? -1 : 0);
+    const underneath = spread(adjacent(direction)).at(i ? -1 : 0);
     underneath.classList.toggle('verso', single.matches || !i);
-    underneath.hidden = false;
+    underneath.hidden = underneath === cover && !single.matches;
     underneath.loadPreview?.();
     drag = {leaf, underneath, x:event.clientX, fraction:0};
     leaf.style.transformOrigin = i ? 'left' : 'right';
@@ -435,7 +455,7 @@ function filterComponents() {
   });
   const matches = ordered.filter(card => matchesSearch(card,terms) && (!savedOnly || saved.has(card.id)));
   pages = terms.length || savedOnly ? matches : [cover,contents,...matches];
-  if (!single.matches && pages.length % 2) {
+  if (!single.matches && (pages.length - firstSpread()) % 2) {
     endPage.querySelector('p').textContent = terms.length || savedOnly ? 'ここまでが該当する部品です' : '本を読み終えました';
     pages.push(endPage);
   }
