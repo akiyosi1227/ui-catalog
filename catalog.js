@@ -254,6 +254,7 @@ function matchesSearch(section, terms) {
 const byId = id => document.getElementById(id);
 const cover = byId('front-cover'), contents = byId('contents-page'), endPage = byId('end-page');
 const prev = byId('prev-page'), next = byId('next-page'), savedLink = byId('saved-link');
+const chapterTabs = byId('chapter-tabs');
 const stage = collection.querySelector('.book-stage');
 const single = matchMedia('(max-width: 820px)');
 const edges = [...stage.querySelectorAll('.edge')];
@@ -274,6 +275,11 @@ function display(at) {
   turn = null;
   position = Math.max(0, Math.floor(Math.min(at, pages.length - 1) / widthInPages()) * widthInPages());
   const open = spread(position);
+  for (const tab of chapterTabs.children) {
+    if (open.some(leaf => leaf.dataset.category === tab.dataset.category)) {
+      tab.setAttribute('aria-current', 'location');
+    } else tab.removeAttribute('aria-current');
+  }
   for (const leaf of componentList.children) {
     const side = open.indexOf(leaf);
     leaf.hidden = side < 0;
@@ -398,6 +404,7 @@ function filterComponents() {
   const cards = [...componentList.querySelectorAll('.sample')];
   const toc = byId('category-jump');
   toc.replaceChildren();
+  chapterTabs.replaceChildren();
   const ordered = [];
   for (const [id,label] of categoryLabels) {
     const group = cards.filter(card => card.dataset.category === id);
@@ -407,7 +414,18 @@ function filterComponents() {
     button.type = 'button';
     button.append(element('small',pad(toc.children.length+1)),element('strong',label),
       element('span',group.length+'件'),element('b','p. '+pad(ordered.length+1)));
-    button.onclick = () => { display(pages.indexOf(first)); first.focus({preventScroll:true}); };
+    const tab = element('button');
+    tab.type = 'button';
+    tab.dataset.category = id;
+    tab.setAttribute('aria-controls', 'components');
+    tab.append(element('span', pad(toc.children.length+1)), document.createTextNode(label));
+    tab.onclick = button.onclick = () => {
+      if (savedOnly || searchTerms().length) resetBook();
+      display(pages.indexOf(first));
+      first.focus({preventScroll:true});
+      if (stage.getBoundingClientRect().top < 0) chapterTabs.scrollIntoView({block:'start'});
+    };
+    chapterTabs.append(tab);
     toc.append(button);
     ordered.push(...group);
   }
