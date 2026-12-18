@@ -1,3 +1,4 @@
+/* 追加フォームと削除ダイアログの範囲内だけで共通の配色を使う。 */
 :is(#add-panel, #delete-component-dialog) {
   --form-ink: var(--ink, #29352c);
   --form-accent: var(--accent, #3e5645);
@@ -50,6 +51,7 @@
 
 #add-panel > summary::-webkit-details-marker { display: none; }
 
+/* ブラウザ標準の開閉記号を置き換え、details の開閉状態に合わせて矢印を回す。 */
 #add-panel > summary::after {
   width: 8px;
   height: 8px;
@@ -225,6 +227,7 @@
 #add-panel #form-status { white-space: pre-wrap; }
 #add-panel #form-status:empty { display: none; }
 
+/* 登録前の見本は独立したiframeに表示し、フォームと表示領域を分ける。 */
 #add-panel #draft-preview iframe {
   display: block;
   width: 100%;
@@ -287,6 +290,7 @@
   #add-panel .code-field textarea, #add-panel #combined { min-height: 108px; }
 }
 
+/* 端末で動きを減らす設定を選んだ場合は、フォームの登場演出を抑える。 */
 @media (prefers-reduced-motion: reduce) {
   :is(#add-panel, #delete-component-dialog),
   :is(#add-panel, #delete-component-dialog) *,

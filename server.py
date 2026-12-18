@@ -9,10 +9,13 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+# 起動時の作業ディレクトリに関係なく、このファイルと同じ場所を配信・保存の基準にする。
 ROOT = Path(__file__).resolve().parent
+# 複数のリクエストによる更新の取りこぼしを防ぐ。読み込みから保存まで同じロックで保護する。
 LOCK = threading.Lock()
 
 
+# 一覧の書き込み途中で失敗しても元のJSONが読めるよう、同じディレクトリの一時ファイルを完成後に置き換える。
 def write_catalog(catalog):
     temp_path = None
     try:
@@ -28,10 +31,12 @@ def write_catalog(catalog):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    # Origin がある場合だけリクエスト先と照合する。ユーザー認証を行う処理ではない。
     def request_from_catalog(self):
         origin = self.headers.get('Origin')
         return not origin or origin == f'http://{self.headers.get("Host")}'
 
+    # 追加フォームのJSONを受け取り、部品のソースと一覧の両方を保存する。
     def do_POST(self):
         if self.path != '/api/components':
             self.send_error(404)
@@ -40,6 +45,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.respond(403, {'error': 'この画面から保存してください。'})
             return
         try:
+            # 本文の読み込み前にバイト数を制限する。コード以外の項目も含んだリクエスト全体が対象。
             size = int(self.headers.get('Content-Length', '0'))
             if not 0 < size <= 2_000_000:
                 raise ValueError('コードは合計2MB以内で入力してください。')
@@ -60,6 +66,7 @@ class Handler(SimpleHTTPRequestHandler):
                 categories = {entry['id'] for entry in catalog.get('categories', [])}
                 if category != 'uncategorized' and category not in categories:
                     raise ValueError('一覧から機能カテゴリを選んでください。')
+                # ファイル名はサーバー側で生成するため、同じ表示名でも別の部品として保存できる。
                 slug = 'custom-' + uuid.uuid4().hex[:12]
                 component = {
                     'id': slug, 'name': data['name'].strip()[:200],
@@ -80,6 +87,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if data.get('react', '').strip():
                     component['react_path'] = f'components/{slug}.jsx'
                     source_fields.append('react')
+                # このリクエストで作成したファイルだけを記録し、途中で失敗した場合に取り消す。
                 created = []
                 try:
                     for field in source_fields:
@@ -99,6 +107,7 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             self.respond(500, {'error': '保存できませんでした。サーバーのログを確認してください。'})
 
+    # 削除は登録先の移動だけを行う。復元できるようにソースファイルは残す。
     def do_DELETE(self):
         route, _, component_id = urlsplit(self.path).path.rpartition('/')
         if route != '/api/components' or not component_id:
@@ -118,6 +127,7 @@ class Handler(SimpleHTTPRequestHandler):
                     components.remove(component)
                     deleted_components.append(component)
                     write_catalog(catalog)
+                # 通信断などで同じ削除が再送された場合、削除済みなら成功として扱う。
                 found = component is not None or any(entry['id'] == component_id for entry in deleted_components)
         except Exception:
             self.respond(500, {'error': '削除できませんでした。サーバーのログを確認してください。'})
@@ -127,6 +137,7 @@ class Handler(SimpleHTTPRequestHandler):
         else:
             self.respond(404, {'error': '部品が見つかりませんでした。'})
 
+    # 日本語をUTF-8に変換してから長さを計算し、文字数ではなく送信バイト数を返す。
     def respond(self, status, data):
         body = json.dumps(data, ensure_ascii=False).encode()
         self.send_response(status)
@@ -135,6 +146,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+# このPCからのみ接続できるようにループバックアドレスで待ち受ける。
 if __name__ == '__main__':
     server = ThreadingHTTPServer(('127.0.0.1', 8765), partial(Handler, directory=str(ROOT)))
     print('UI catalog: http://localhost:8765', flush=True)

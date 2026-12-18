@@ -3,6 +3,7 @@ document.querySelectorAll('.neon-navigation').forEach(navigation => {
   const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
   const panels = Array.from(navigation.querySelectorAll('[role="tabpanel"]'));
 
+  // タブと対応パネルを同時に更新し、選択中のタブだけをTabキーの移動先にする。
   function selectTab(selectedTab) {
     navigation.dataset.tone = selectedTab.dataset.tone;
     tabs.forEach(tab => {
@@ -17,6 +18,7 @@ document.querySelectorAll('.neon-navigation').forEach(navigation => {
 
   tabs.forEach(tab => tab.addEventListener('click', () => selectTab(tab)));
 
+  // 左右キーでは両端を循環し、HomeとEndでは先頭・末尾に移動する。
   tabList.addEventListener('keydown', event => {
     const currentIndex = tabs.indexOf(event.target);
     if (currentIndex === -1) return;

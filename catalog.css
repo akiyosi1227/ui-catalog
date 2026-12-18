@@ -1,3 +1,4 @@
+/* 見出し用フォントは同梱ファイルから読み込む。読み込み中も代替書体で本文を表示する。 */
 @font-face {
   font-family: 'Kaisei Decol';
   src: url('fonts/kaisei-decol/KaiseiDecol-Bold.ttf') format('truetype');
@@ -605,8 +606,10 @@ body:has(#ai-selection:not([hidden])) .site-footer { padding-block-end: calc(83p
 #collection button:is([aria-pressed=true].bookmark,#saved-link[aria-pressed=true]),
 #collection :is(.book-tools,.book-controls,.running-title) button:enabled:hover { background:var(--accent-deep); color:white; }
 .book-stage { position:relative; padding:5px; background:#294638; border-radius:9px;
+  /* 下端の影を段階的に重ねて紙の厚みを表現する。左右の幅は読書位置によって変えない。 */
   box-shadow:0 3px #e4dac3,0 5px #bcb29f,0 7px #fcf7e9,0 10px #32493b,0 18px 28px #45382029; }
 #components { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; align-items:stretch; perspective:5200px; }
+/* 右ページを既定位置にし、左ページだけ verso で列を変える。めくる途中は旧ページと新ページが同じセルに重なる。 */
 #components .leaf {
   grid-area:1 / 2; min-width:0; min-height:clamp(520px,66vh,675px);
   display:flex; flex-direction:column; background:#fffdf6; padding:clamp(26px,3.3vw,52px);
@@ -634,6 +637,7 @@ body:has(#ai-selection:not([hidden])) .site-footer { padding-block-end: calc(83p
 #collection button:disabled { opacity:.4; cursor:default; }
 #folio { text-align:center; font:700 1rem var(--display-font); min-width:135px; }
 .book-hint { text-align:center; font-size:.78rem; color:var(--muted); margin:10px 0; }
+/* ページ端だけ横ドラッグを受け取る。縦方向はブラウザのスクロール操作を残す。 */
 .edge { position:absolute; top:0; bottom:0; z-index:6; width:26px; border:0; padding:0; background:none; touch-action:pan-y; cursor:grab; }
 .edge:active { cursor:grabbing; }
 .edge:disabled { visibility:hidden; }
@@ -659,6 +663,7 @@ body:has(#ai-selection:not([hidden])) #collection { padding-bottom:86px; }
 @media(max-width:820px) {
   #collection { max-width:560px; }
   #components { grid-template-columns:minmax(0,1fr); }
+  /* 単ページでは左右とも同じ列に配置する。切り替え幅は catalog.js の single と合わせる。 */
   #components .leaf { grid-column:1; padding:25px 23px; min-height:clamp(470px,62svh,620px); box-shadow:none; }
   .book-tools { gap:8px; margin-bottom:14px; }
   .book-tools .component-search { flex:1 0 100%; }
@@ -715,6 +720,7 @@ body:has(#ai-selection:not([hidden])) #collection { padding-bottom:86px; }
 }
 
 /* A tiled paper grain, above the paper but below the interactive content. */
+/* 紙面ごとに重なり順を独立させ、紙の模様が隣のページに重ならないようにする。 */
 #components .leaf, #chapter-tabs button {
   position:relative;
   isolation:isolate;
@@ -757,6 +763,7 @@ body:has(#ai-selection:not([hidden])) #collection { padding-bottom:86px; }
 }
 
 /* Closed binding */
+/* 閉じた本は中央の一列だけにして、見開き一枚分の幅に抑える。 */
 .book-stage.closed { max-width:555px; margin:0 auto 32px; }
 .closed #components { grid-template-columns:minmax(0,1fr); }
 .closed #components .leaf { grid-column:1; }

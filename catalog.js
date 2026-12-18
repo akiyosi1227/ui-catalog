@@ -1,3 +1,5 @@
+// 読み始めるときは末尾の loadCatalog() → renderRoute() → filterComponents() → display() の順にたどる。
+// HTML にある操作欄はここで取得し、各部品の紙面は JSON の読み込み後に showComponent() で作る。
 const status = document.getElementById('catalog-status');
 const form = document.getElementById('add-form');
 const message = document.getElementById('form-status');
@@ -15,10 +17,12 @@ const aiSelectionReview = document.getElementById('ai-selection-review');
 const aiSelectionCount = document.getElementById('ai-selection-count');
 const aiSelectionList = document.getElementById('ai-selection-list');
 const aiSelectionCopy = document.getElementById('ai-selection-copy');
+// AI用の選択はこの画面を開いている間だけ保持する。しおりの保存先とは別に管理する。
 const aiSelected = new Map();
 let aiCopyReset;
 const categoryField = document.getElementById('component-category');
 const categoryLabels = new Map();
+// 部品IDから登録情報を引き、同じ登録情報を使う一覧と詳細ではソースの取得結果を共有する。
 const catalogComponents = new Map();
 const componentSources = new WeakMap();
 let catalogLoaded = false;
@@ -42,6 +46,7 @@ const confirmDelete = document.getElementById('confirm-component-delete');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let deletionTarget;
 
+// 詳細から追加画面へ進むときは、先に一覧へ戻す。詳細表示中は追加フォームも隠れているため。
 addLink.addEventListener('click', event => {
   if (!plainLinkClick(event)) return;
   if (currentComponentId() !== null && location.protocol !== 'file:') {
@@ -55,6 +60,7 @@ addLink.addEventListener('click', event => {
   addPanel.open = true;
   addPanel.querySelector('summary').focus({ preventScroll: true });
 });
+// 開閉状態をリンクにも伝え、閉じた後はキーボードで次の操作を続けられる位置へ戻す。
 addPanel.addEventListener('toggle', () => {
   addLink.setAttribute('aria-expanded', String(addPanel.open));
   if (!addPanel.open) {
@@ -62,22 +68,26 @@ addPanel.addEventListener('toggle', () => {
     addLink.focus();
   }
 });
+// 追加フォームへの直接リンクと、ページ表示後のハッシュ変更の両方に対応する。
 function revealAddPanel() {
   if (currentComponentId() === null && location.hash === '#add-panel') addPanel.open = true;
 }
 window.addEventListener('hashchange', revealAddPanel);
 revealAddPanel();
 
+// HTTPエラーでも fetch は完了するため、エラーページを部品のソースとして扱わないようにする。
 async function readFile(path) {
   const response = await fetch(path, { cache: 'no-store' });
   if (!response.ok) throw new Error(`${path} を取得できませんでした`);
   return response.text();
 }
+// 部品名などの表示用文字列は textContent で挿入する。HTMLとして実行する場所はプレビューに分ける。
 function element(tag, text) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
   return node;
 }
+// 選択時点の配色と部品の参照先を依頼文にまとめる。相対パスは現在の環境を基準にURLへ変換する。
 function aiComponentDetails(component, index) {
   const colorIndex = selectedPreviewColors.get(component.id) ?? 0;
   const [colorName, colorHex] = previewColors[colorIndex];
@@ -100,6 +110,7 @@ function aiComponentDetails(component, index) {
     ...references.filter(([, path]) => path).map(([label, path]) => `- ${label}　${new URL(path, document.baseURI).href}`)
   ].join('\n');
 }
+// 共通の制作方針を一度だけ付け、その後に選択順で部品ごとの情報を並べる。
 function aiHandoffPrompt(components) {
   const instructions = [
     '選んだUI部品を作成中の画面に組み込んでください。',
@@ -112,6 +123,7 @@ function aiHandoffPrompt(components) {
     ...components.map(aiComponentDetails)
   ].join('\n\n');
 }
+// 画面下の選択欄を Map から作り直す。検索で紙面が隠れても選択は解除しない。
 function renderAiSelection() {
   aiSelectionTray.hidden = aiSelected.size === 0;
   aiSelectionCount.textContent = `${aiSelected.size}件選択中`;
@@ -127,6 +139,7 @@ function renderAiSelection() {
       checkbox.checked = false;
       aiSelected.delete(component.id);
       renderAiSelection();
+      // 削除した行の次、末尾、元の操作欄の順にフォーカス先を探す。
       const nextRow = aiSelectionList.children[index] ?? aiSelectionList.lastElementChild;
       const nextFocus = nextRow?.querySelector('button')
         ?? (collection.hidden ? detailBack : checkbox.closest('.sample').hidden ? componentSearch : checkbox);
@@ -136,6 +149,7 @@ function renderAiSelection() {
     return item;
   }));
 }
+// 選択解除時に紙面のチェックも外せるよう、登録情報とチェックボックスを一緒に保持する。
 function aiSelectionControl(component) {
   const label = element('label');
   label.className = 'component-ai-selection';
@@ -150,6 +164,7 @@ function aiSelectionControl(component) {
   label.append(checkbox, element('span', '選ぶ'));
   return label;
 }
+// ボタンを押した時点で依頼文を組み立てる。選択後に変えた配色もここで反映される。
 aiSelectionCopy.addEventListener('click', async () => {
   const components = [...aiSelected.values()].map(entry => entry.component);
   if (!components.length) return;
@@ -164,9 +179,10 @@ aiSelectionCopy.addEventListener('click', async () => {
       aiCopyReset = setTimeout(() => { aiSelectionCopy.textContent = 'AIに渡す'; }, 2000);
       return;
     } catch {
-      // The browser may require manual clipboard access.
+      // ブラウザにコピーを拒否された場合も下の手動選択に進む。
     }
   }
+  // 自動コピーが使えない環境では全文を選択した状態で開き、手動コピーできるようにする。
   aiHandoffText.value = prompt;
   aiHandoffDialog.showModal();
   aiHandoffText.select();
@@ -177,6 +193,7 @@ document.getElementById('ai-selection-clear').addEventListener('click', () => {
   renderAiSelection();
   (collection.hidden ? detailBack : componentSearch).focus();
 });
+// HTMLを別の文書として解析し、既定のスタイル、部品のCSS、動作用スクリプトを組み込む。
 function previewDocument(html, css, js) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const base = doc.createElement('base');
@@ -193,6 +210,7 @@ function previewDocument(html, css, js) {
   doc.body.append(script);
   return '<!doctype html>' + doc.documentElement.outerHTML;
 }
+// スクリプトの実行だけを許可する。親画面と同一オリジンの権限は与えない。外部通信は遮断しない。
 function frame(html, css, js, name) {
   const iframe = element('iframe');
   iframe.title = `${name}のプレビュー`;
@@ -201,6 +219,7 @@ function frame(html, css, js, name) {
   iframe.srcdoc = previewDocument(html, css, js);
   return iframe;
 }
+// 詳細画面のコード欄。言語ごとに折りたたみとコピー操作を用意する。
 function sourceDetails(label, source, path) {
   const details = element('details');
   details.append(element('summary', `${label}を見る`));
@@ -235,6 +254,7 @@ function sourceDetails(label, source, path) {
   details.append(pre, actions);
   return details;
 }
+// JSONのカテゴリ順が章の並び順になる。追加時にカテゴリを指定しなかった部品は未分類にまとめる。
 function setCategories(categories) {
   for (const { id, label } of categories) categoryLabels.set(id, label);
   categoryLabels.set('uncategorized', '未分類');
@@ -242,12 +262,14 @@ function setCategories(categories) {
     if (id !== 'uncategorized') categoryField.add(new Option(label, id));
   }
 }
+// 検索対象と入力の両方を同じ規則で整え、全角英数字や大文字・小文字の違いを吸収する。
 function normalizeSearch(value) {
   return value.normalize('NFKC').toLowerCase();
 }
 function searchTerms() {
   return normalizeSearch(componentSearch.value).split(/\s+/).filter(Boolean);
 }
+// 空白で区切った全語が含まれる部品だけを残す。検索語が空なら全件に一致する。
 function matchesSearch(section, terms) {
   return terms.every(term => section.dataset.search.includes(term));
 }
@@ -256,20 +278,26 @@ const cover = byId('front-cover'), contents = byId('contents-page'), endPage = b
 const prev = byId('prev-page'), next = byId('next-page'), savedLink = byId('saved-link');
 const chapterTabs = byId('chapter-tabs');
 const stage = collection.querySelector('.book-stage');
+// 単ページと見開きの境界。catalog.css のメディアクエリと同じ幅に保つ。
 const single = matchMedia('(max-width: 820px)');
 const edges = [...stage.querySelectorAll('.edge')];
 const widthInPages = () => single.matches ? 1 : 2;
+// pages は現在の表示順、position は開いた先頭の添字（0始まり）。紙面に印刷する番号は data-folio に保持する。
+// drag は指を離すまでの操作、turn はページ移動後に再生中のアニメーションを管理する。
 let pages = [], position = 0, savedOnly = false, turn, drag;
 let saved = new Set();
+// ブラウザの保存領域が使えない場合や保存データを読めない場合も、空のしおりで閲覧を続ける。
 try { saved = new Set(JSON.parse(localStorage.getItem('catalog.bookmarks') || '[]')); } catch {}
 const pad = n => String(n).padStart(2, '0');
 function updateSaved() {
+  // 既に削除された部品のIDがブラウザに残っていても、しおりの件数には含めない。
   savedLink.textContent = 'しおり ' + [...saved].filter(id => catalogComponents.has(id)).length;
   savedLink.setAttribute('aria-pressed', String(savedOnly));
 }
-// The front cover stands alone. Filtered results start directly with a spread.
+// 通常は表紙だけを単独表示する。検索中としおり一覧には表紙がないので、先頭から見開きになる。
 function firstSpread() { return pages[0] === cover ? 1 : 0; }
 function adjacent(direction) {
+  // 表紙と目次の間だけ1枚ずつ進む。以降は画面幅に応じて1枚または2枚ずつ進む。
   if (firstSpread() && (position === 0 || (position === 1 && direction < 0))) return position + direction;
   return position + direction * widthInPages();
 }
@@ -277,8 +305,8 @@ function spread(at) {
   if (pages[at] === cover) return [cover];
   return pages.slice(at, at + widthInPages());
 }
-// Sample both curved edges of a sheet. Only the outline bends, so controls
-// and sandboxed previews remain live throughout a turn.
+// 紙面の上下を16区間に分け、中央ほど深くなる曲線を作る。下辺は逆順につないで輪郭を閉じる。
+// 変形するのは紙面の輪郭。プレビュー内のボタンや入力欄は作り直さない。
 function paperCurve(side, bend) {
   const top = [], bottom = [];
   for (let i = 0; i <= 16; i++) {
@@ -290,12 +318,14 @@ function paperCurve(side, bend) {
   }
   return 'polygon('+top.concat(bottom).join(',')+')';
 }
+// ページ移動の共通処理。連打や画面幅の変更で前の操作が残らないよう、先に一時状態を解除する。
 function display(at) {
   if (drag) releaseGrip();
   turn?.cancel();
   turn = null;
   const start = firstSpread();
   const target = Math.min(at, pages.length - 1);
+  // 右ページを指定されても、見開きの先頭は左にそろえる。例として表紙が0、目次が1、部品1が2なら、2を指定しても開始位置は1。
   position = target < start ? 0 : target - (target - start) % widthInPages();
   const open = spread(position);
   const closed = open[0] === cover;
@@ -304,6 +334,7 @@ function display(at) {
   collection.querySelector('.book-controls').hidden = closed || !open.length;
   collection.querySelector('.book-hint').hidden = closed || !open.length;
   const activeChapter = pages[target]?.dataset.category ?? open.find(leaf => leaf.dataset.category)?.dataset.category;
+  // 章の境目では左右のカテゴリが異なる。直接指定されたページを優先して付箋を1枚だけ伸ばす。
   for (const tab of chapterTabs.children) {
     if (activeChapter === tab.dataset.category) {
       tab.setAttribute('aria-current', 'location');
@@ -324,6 +355,7 @@ function display(at) {
   byId('folio').textContent = numbers.length ? numbers.join(' – ') + ' / ' + catalogComponents.size :
     open.map(p => p === cover ? '表紙' : '目次').join(' ・ ');
 }
+// 移動先の状態を先に確定し、古い紙面を一時的に重ねてめくる。動きを減らす設定でも移動結果は同じ。
 function move(direction, progress = 0) {
   const at = adjacent(direction);
   if (at < 0 || at >= pages.length) return;
@@ -331,6 +363,7 @@ function move(direction, progress = 0) {
   const moveFocus = old.some(leaf => leaf.contains(document.activeElement));
   const front = direction > 0 ? old.at(-1) : old[0];
   display(at);
+  // 消える紙面にフォーカスがあった場合は、新しい紙面へ移す。スクロール位置は維持する。
   if (moveFocus || pages[position] === cover) {
     const destination = pages[position];
     destination.tabIndex = -1;
@@ -361,10 +394,12 @@ function move(direction, progress = 0) {
       {duration:duration/2, delay, fill:'both', easing:delay ? 'ease-out' : 'ease-in'});
     leaf.style.transformOrigin = origin;
     leaf.style.zIndex = '4';
+    // ドラッグで進んだ分を飛ばして再生する。ボタンや左右キーで移動した場合は先頭から再生する。
     animation.currentTime = progress * duration;
     effects.push([leaf, animation]);
   }
   front.hidden = false;
+  // 前半で今の紙を立て、後半で次の紙を倒す。進む方向で回転軸を左右反転する。
   rotate(front, 0, -90*direction, 0, direction > 0 ? 'left' : 'right');
   if (back) rotate(back, 90*direction, 0, duration/2, direction > 0 ? 'right' : 'left');
   function cancel() {
@@ -386,6 +421,7 @@ function move(direction, progress = 0) {
 prev.onclick = () => move(-1);
 next.onclick = () => move(1);
 byId('open-book').onclick = () => next.click();
+// 検索としおりの絞り込みを両方解除し、全ページの順序を復元してから指定位置を開く。
 function resetBook(index = 0) {
   componentSearch.value = '';
   savedOnly = false;
@@ -394,11 +430,13 @@ function resetBook(index = 0) {
 }
 byId('contents-link').onclick = byId('restart-book').onclick = () => resetBook(1);
 savedLink.onclick = () => { savedOnly = !savedOnly; filterComponents(); };
+// 端末の回転などで見開き数が変わったら、同じ部品を含む位置を新しい並びから探す。
 single.addEventListener('change', () => {
   const current = pages[position];
   filterComponents();
   display(pages.indexOf(current));
 });
+// 入力欄のカーソル移動やダイアログ操作、ブラウザのショートカットを左右キーで奪わない。
 document.addEventListener('keydown', event => {
   if (!(event.target instanceof Element) || drag || collection.hidden || stage.hidden || event.altKey || event.metaKey || event.ctrlKey ||
       event.target.closest('input,textarea,select,dialog,[contenteditable],#add-panel')) return;
@@ -407,6 +445,7 @@ document.addEventListener('keydown', event => {
     move(event.key === 'ArrowLeft' ? -1 : 1);
   }
 });
+// 指を離した場合も操作が中断された場合も、つまみ位置と一時的な変形を紙面から取り除く。
 function releaseGrip() {
   const {leaf,edge} = drag;
   drag = null;
@@ -421,9 +460,11 @@ edges.forEach((edge,i) => {
   edge.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0 || drag || edge.disabled) return;
     turn?.cancel();
+    // 細いページ端から指が外れても、同じ指の移動と終了をこのボタンで受け取る。
     edge.setPointerCapture(event.pointerId);
     const leaf = spread(position).at(i ? -1 : 0);
     const bounds = leaf.getBoundingClientRect();
+    // 折れの高さはCSSで60px。上下に半分ずつ余白を確保し、紙からはみ出さないようにする。
     const y = Math.max(30,Math.min(bounds.height-30,(event.clientY ?? bounds.bottom)-bounds.top));
     drag = {leaf,edge,x:event.clientX,fraction:0,id:event.pointerId};
     edge.classList.add('gripping');
@@ -438,6 +479,7 @@ edges.forEach((edge,i) => {
   };
   edge.onpointermove = event => {
     if (drag?.edge !== edge || !edge.hasPointerCapture(event.pointerId)) return;
+    // 内側へ引いた距離を紙幅で割る。外向きは0、紙幅以上は1に制限し、最大90度まで回す。
     drag.fraction = Math.min(1, Math.max(0, (drag.x-event.clientX)*direction/drag.leaf.offsetWidth));
     if (!reducedMotion.matches) drag.leaf.style.transform = 'rotateY('+(-direction*drag.fraction*90)+'deg)';
   };
@@ -445,9 +487,12 @@ edges.forEach((edge,i) => {
     if (drag?.edge !== edge || drag.id !== event.pointerId) return;
     const {x,fraction} = drag;
     releaseGrip();
+    // 紙幅の12%を超えたドラッグ、または横移動6px未満のタップで確定する。中断イベントでは移動しない。
+    // 回転は全体の前半で終わるため、ドラッグ済みの割合を半分にして move に渡す。
     if (event.type === 'pointerup' && (fraction > .12 || Math.abs(x-event.clientX)<6)) move(direction, fraction/2);
   };
 });
+// 部品の追加・削除や検索のたびに、章の目次、付箋、表示ページを同じ登録内容から組み直す。
 function filterComponents() {
   const terms = searchTerms();
   const cards = [...componentList.querySelectorAll('.sample')];
@@ -468,6 +513,7 @@ function filterComponents() {
     tab.dataset.category = id;
     tab.setAttribute('aria-controls', 'components');
     tab.append(element('span', pad(toc.children.length+1)), document.createTextNode(label));
+    // 章への移動では絞り込みを解除する。検索結果に章の先頭がない場合も必ず移動できるようにする。
     tab.onclick = button.onclick = () => {
       if (savedOnly || searchTerms().length) resetBook();
       display(pages.indexOf(first));
@@ -478,12 +524,14 @@ function filterComponents() {
     toc.append(button);
     ordered.push(...group);
   }
+  // 絞り込む前に通し番号を振る。検索結果やしおりでも元の図鑑と同じ番号で部品を探せる。
   ordered.forEach((card,i) => {
     card.dataset.folio = pad(i+1);
     card.querySelector('.page-number').textContent = '—  '+pad(i+1)+'  —';
   });
   const matches = ordered.filter(card => matchesSearch(card,terms) && (!savedOnly || saved.has(card.id)));
   pages = terms.length || savedOnly ? matches : [cover,contents,...matches];
+  // 単独の表紙を除いた枚数が奇数なら、見開きの最後の空きに終了案内を入れる。
   if (!single.matches && (pages.length - firstSpread()) % 2) {
     endPage.querySelector('p').textContent = terms.length || savedOnly ? 'ここまでが該当する部品です' : '本を読み終えました';
     pages.push(endPage);
@@ -495,6 +543,7 @@ function filterComponents() {
   display(0);
 }
 function animateFilter() { filterComponents(); }
+// 追加直後の部品やURLから指定された部品が検索で隠れている場合、通常表示に戻して開く。
 function revealComponent(section, behavior = 'auto') {
   if (!pages.includes(section)) resetBook();
   display(pages.indexOf(section));
@@ -505,6 +554,7 @@ function revealLinkedComponent() {
   const section = document.getElementById(location.hash.slice(1));
   if (section?.matches("#components .sample")) revealComponent(section);
 }
+// 詳細は ?component=部品ID、本の中のページ指定は #部品ID として区別する。
 function currentComponentId() {
   return new URLSearchParams(location.search).get('component');
 }
@@ -515,9 +565,11 @@ function catalogAddress(id = null) {
   else url.searchParams.set('component', id);
   return url;
 }
+// 新しいタブで開く操作などはブラウザに任せ、通常のクリックだけ画面内で処理する。
 function plainLinkClick(event) {
   return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
 }
+// URLに応じて本と詳細を切り替える。詳細への直接アクセスでは登録情報の読み込み前にも呼ばれる。
 async function renderRoute(focus = false) {
   const id = currentComponentId();
   renderedComponentId = id;
@@ -564,6 +616,7 @@ async function renderRoute(focus = false) {
   revealLinkedComponent();
 }
 
+// 詳細へ移る前にスクロール位置と部品IDを現在の履歴に記録し、戻ったときに同じ操作位置を復元する。
 componentList.addEventListener('click', event => {
   const link = event.target.closest('.component-details-link');
   if (!link || !plainLinkClick(event)) return;
@@ -572,6 +625,7 @@ componentList.addEventListener('click', event => {
   history.pushState({ fromCatalog: true }, '', link.href);
   renderRoute(true);
 });
+// 一覧から来た場合は履歴を戻す。詳細URLを直接開いた場合は新しく一覧へ移動する。
 detailBack.addEventListener('click', event => {
   if (!plainLinkClick(event)) return;
   event.preventDefault();
@@ -586,6 +640,7 @@ window.addEventListener('popstate', () => {
   if (currentComponentId() !== renderedComponentId) renderRoute(true);
 });
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// 日本語変換中の未確定文字でページが何度も切り替わらないよう、確定時にも検索を実行する。
 componentSearch.addEventListener('input', event => {
   if (!event.isComposing) animateFilter();
 });
@@ -608,6 +663,7 @@ detailDelete.addEventListener('click', () => {
 deleteDialog.addEventListener('cancel', event => {
   if (confirmDelete.disabled) event.preventDefault();
 });
+// 多重送信を防ぐため確認ボタンを無効化する。通信に失敗した場合も finally で再操作できる状態に戻す。
 deleteForm.addEventListener('submit', async event => {
   if (event.submitter !== confirmDelete) return;
   event.preventDefault();
@@ -626,6 +682,7 @@ deleteForm.addEventListener('submit', async event => {
       const result = await response.json().catch(() => null);
       throw new Error(result?.error || '部品を削除できませんでした。');
     }
+    // サーバーが削除に成功してから、手元の登録情報・配色・AI選択・紙面を更新する。
     catalogComponents.delete(id);
     selectedPreviewColors.delete(id);
     if (aiSelected.delete(id)) renderAiSelection();
@@ -651,6 +708,7 @@ deleteForm.addEventListener('submit', async event => {
   }
 });
 
+// 同じ部品を連続して開いても通信が重ならないよう、取得中のPromiseを共有する。失敗した場合は破棄して再取得を可能にする。
 function readComponentSources(component) {
   const cached = componentSources.get(component);
   if (cached) return cached;
@@ -674,6 +732,7 @@ const previewColors = [
 ];
 const selectedPreviewColors = new Map();
 
+// 配色ボタンを紙面と詳細の両方に作る。選択状態は部品IDごとに共有する。
 function colorPicker(component, panel) {
   panel.dataset.colorPart = component.id;
   const picker = element('div');
@@ -695,6 +754,7 @@ function colorPicker(component, panel) {
   return picker;
 }
 
+// 色の変更はプレビュー用のCSSフィルター。元のCSSファイルは変更しない。
 function updateColorPickers(id) {
   const selected = selectedPreviewColors.get(id) ?? 0;
   for (const panel of document.querySelectorAll('[data-color-part]')) {
@@ -706,6 +766,7 @@ function updateColorPickers(id) {
   }
 }
 
+// 部品1件につき紙面を1枚作り、検索用の文字列を保持する。ソースの取得は初めて開いた時点まで待つ。
 function showComponent(component) {
   const section = element('section');
   section.className = 'sample';
@@ -755,6 +816,7 @@ function showComponent(component) {
   section.append(running,title,element('p',component.purpose),preview,tools,number);
   componentList.append(section);
   updateColorPickers(component.id);
+  // 呼び出し直後に関数を外して、読み込み中にページを往復してもiframeが重複しないようにする。
   section.loadPreview = async () => {
     section.loadPreview = null;
     try {
@@ -767,6 +829,7 @@ function showComponent(component) {
   return section;
 }
 
+// 詳細ではプレビューとコードを並べる。取得中に別画面へ移ったら、切り離された表示先への描画を打ち切る。
 async function showComponentDetail(component) {
   const preview = element('div');
   preview.append(element('p', 'プレビューを読み込んでいます。'));
@@ -789,6 +852,7 @@ async function showComponentDetail(component) {
     preview.replaceChildren(element('p', error.message));
   }
 }
+// 起動処理。登録データを読み、部品IDの索引を作った後で検索を有効にし、現在のURLを表示する。
 async function loadCatalog() {
   if (location.protocol === 'file:') {
     const link = element('a', 'カタログを開く');
@@ -813,12 +877,14 @@ async function loadCatalog() {
   }
 }
 function values() { return Object.fromEntries(new FormData(form)); }
+// 追加フォームの入力だけで動作を試す。保存ボタンを押すまでは登録ファイルを書き換えない。
 function updatePreview() {
   const data = values();
   const target = document.getElementById('draft-preview');
   target.replaceChildren(frame(data.html, data.css, data.js, '追加する部品'));
 }
 document.getElementById('preview-button').addEventListener('click', updatePreview);
+// 貼り付けたHTMLからstyleと通常のインラインスクリプトを分離する。外部参照やモジュールはHTMLに残す。
 document.getElementById('split-button').addEventListener('click', () => {
   const combined = document.getElementById('combined').value;
   if (!combined.trim()) { message.textContent = 'まとめて貼り付ける欄にコードを入力してください。'; return; }
@@ -834,6 +900,7 @@ document.getElementById('split-button').addEventListener('click', () => {
   message.textContent = 'HTML内のstyleと通常のscriptを分けました。内容を確認してプレビューしてください。';
   updatePreview();
 });
+// 保存後はサーバーが返した正式なIDで紙面を追加し、目次を再計算して新しい部品を開く。
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const button = document.getElementById('save-button');

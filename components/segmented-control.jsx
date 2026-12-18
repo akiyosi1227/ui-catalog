@@ -9,11 +9,13 @@ const periods = [
 const exampleCounts = { day: 468, week: 3248, month: 14619 };
 const numberFormat = new Intl.NumberFormat('ja-JP');
 
+// 親から件数が渡されない場合は見本の値を使う。変更時には期間のキーを親へ通知する。
 export default function PeriodSelector({
   title = 'サイト閲覧数',
   counts = exampleCounts,
   onPeriodChange,
 }) {
+  // 同じ画面に複数置いてもラジオボタンが別の組に影響しないよう、組ごとに固有の名前を付ける。
   const id = useId();
   const [period, setPeriod] = useState(periods[1]);
 

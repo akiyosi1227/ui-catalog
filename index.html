@@ -19,6 +19,7 @@
   </div>
 </header>
 <main class="shell">
+<!-- 追加フォーム。プレビューと登録は別操作で、保存時だけサーバーに送る。 -->
 <details id="add-panel">
   <summary>部品を追加</summary>
   <form id="add-form">
@@ -100,6 +101,7 @@
     </div>
   </form>
 </details>
+<!-- 本と詳細は同じ文書に置く。renderRoute がURLを見て片方を表示する。 -->
 <section class="catalog-collection" id="collection" aria-label="部品の本">
   <div class="book-tools">
     <button id="contents-link" type="button">☰　目次</button>
@@ -111,6 +113,7 @@
     </label>
   </div>
   <nav id="chapter-tabs" aria-label="章別目次"></nav>
+  <!-- 起動時は表紙だけを見せ、登録情報を読み込んでから各部品の紙面を生成する。 -->
   <div class="book-stage closed">
     <div id="components">
       <section id="front-cover" class="leaf cover">
@@ -136,6 +139,7 @@
       </nav>
       <div id="end-page" class="leaf end-page" hidden><small>FIN</small><p>本を読み終えました</p><button type="button" id="restart-book">目次に戻る</button></div>
     </div>
+    <!-- ドラッグ領域を紙面の外側に置き、プレビュー内の入力操作と分ける。キーボードでは下の矢印ボタンを使う。 -->
     <button type="button" class="edge left-edge" aria-label="前のページをめくる" tabindex="-1"></button>
     <button type="button" class="edge right-edge" aria-label="次のページをめくる" tabindex="-1"></button>
   </div>
@@ -147,6 +151,7 @@
   </nav>
   <p class="book-hint">ページの端をドラッグ、または ← → キーでめくる</p>
 </section>
+<!-- 選択した部品のプレビューとソースをここに差し替える。 -->
 <section class="detail-page" id="component-detail" aria-labelledby="component-detail-title" hidden>
   <a class="detail-back" id="detail-back" href="index.html"><span aria-hidden="true">←</span> 一覧に戻る</a>
   <div class="detail-header">
@@ -168,6 +173,7 @@
     </section>
   </div>
 </section>
+<!-- 選択した部品がある間だけ、本と詳細の両方から操作できる。 -->
 <aside id="ai-selection" class="ai-selection" aria-label="AIに渡す部品" hidden>
   <div class="ai-selection-inner">
     <details id="ai-selection-review" class="ai-selection-review">
@@ -179,6 +185,7 @@
   </div>
 </aside>
 <p id="ai-copy-status" class="sr-only" role="status"></p>
+<!-- クリップボードに直接書き込めない場合の手動コピー用。 -->
 <dialog id="ai-handoff-dialog" class="catalog-dialog" aria-labelledby="ai-handoff-title">
   <div class="catalog-dialog-header">
     <h2 id="ai-handoff-title">AIに渡す依頼文</h2>
@@ -187,6 +194,7 @@
   <p id="ai-handoff-help" class="catalog-dialog-description">選択した文をコピーして、AIのチャットに貼り付けてください。</p>
   <textarea id="ai-handoff-text" aria-labelledby="ai-handoff-title" aria-describedby="ai-handoff-help" rows="10" readonly autofocus></textarea>
 </dialog>
+<!-- 誤削除を防ぐため、対象名を表示してから削除を確定する。 -->
 <dialog id="delete-component-dialog" aria-labelledby="delete-component-title" aria-describedby="delete-component-description">
   <form method="dialog" id="delete-component-form">
     <h2 id="delete-component-title">部品を一覧から削除しますか？</h2>

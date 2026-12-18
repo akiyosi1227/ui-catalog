@@ -1,3 +1,4 @@
+// GSAPを使った選択演出。リンクの移動を止め、直前の項目を解除してから新しい項目を強調する。
 class NavigationEffect {
   constructor(navigation) {
     this.previous = null;
@@ -18,6 +19,7 @@ class NavigationEffect {
     gsap.to(node, animationConfig);
   }
 
+  // 青とピンクのアイコンを中心に重ね、弾むように表示する。
   handleCurrent(current) {
     this.current = current;
     this.current.classList.toggle("active");
@@ -39,6 +41,7 @@ class NavigationEffect {
     });
   }
 
+  // 前の項目で進行中の動きを止めてから、色ごとに逆方向へ退場させる。
   handlePrevious() {
     this.previous = document.querySelector(".active");
     if (this.previous) {
