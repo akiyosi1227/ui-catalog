@@ -16,6 +16,17 @@ class Component < ActiveRecord::Base
     end
   end
 
+  # AIには候補を比較する材料と次の取得先を返す。使い方やソース本文は選択後に読む。
+  def candidate
+    info = entry
+    base = "/api/v1/components/#{slug}"
+    info.slice("id", "name", "category", "purpose", "behavior", "react_path").merge(
+      "languages" => SOURCES.values.select { |key| info["#{key}_path"].present? },
+      "dependencies" => info["dependencies"],
+      "detail_url" => base, "code_url" => "#{base}/code"
+    )
+  end
+
   def entry
     metadata.merge("id" => slug, "name" => name, "purpose" => purpose,
                    "category" => category&.slug || "uncategorized")

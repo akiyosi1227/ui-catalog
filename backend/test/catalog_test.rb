@@ -45,4 +45,21 @@ class CatalogTest < ActionDispatch::IntegrationTest
     get "/backend/config/database.yml"
     assert_response :not_found
   end
+  # 画面から情報を推測せず、案内→候補→詳細→必要な言語の順に取得できることを保証する。
+  test "AI follows typed links without loading unrelated code" do
+    post "/api/components", params: @payload.merge(behavior: "送信の見本"), headers: @headers, as: :json
+    get "/api/v1"
+    assert_response :ok
+    get response.parsed_body.dig("search", "url"), params: {q: "React 送信の見本", limit: 1}
+    candidate = response.parsed_body.fetch("components").first
+    assert_nil response.parsed_body["next_offset"]
+    assert_includes candidate["languages"], "react"
+    assert_not candidate.key?("html")
+    get candidate["detail_url"]
+    assert_equal candidate["id"], response.parsed_body["id"]
+    get candidate["code_url"], params: {languages: "react,css"}
+    assert_equal @payload.stringify_keys.slice("react","css"), response.parsed_body
+    get candidate["code_url"], params: {languages: "metadata"}
+    assert_response :bad_request
+  end
 end

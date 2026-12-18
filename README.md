@@ -24,6 +24,12 @@ bin/rails server -b 127.0.0.1 -p 3000
 
 ### AIから読む場合
 
+最優先は、画面の見た目に頼らず、部品の選定から実装までを同じIDでたどれることです。[APIの案内](http://localhost:3000/api/v1)から始めます。候補は `purpose` と `behavior` で比較し、`detail_url` で使い方と制約を確認してから `code_url` で必要な言語だけ取得します。URLは同じサーバーのルート基準です。
+
+例として [React対応の保存ボタンを探す](http://localhost:3000/api/v1/components?category=buttons&react=true&q=保存) → [属性と使用例](http://localhost:3000/api/v1/components/buttons) → [JSXとCSSだけ取得](http://localhost:3000/api/v1/components/buttons/code?languages=react,css)。次の候補は検索条件を維持して `offset` に `next_offset` を指定します。null なら終了です。言語を省略すると全ソース、登録のない言語は応答から省略、未知の言語は400です。
+
+ローカルAPIは同じPCから利用します。外部AIはこのPCのlocalhostへ直接接続できません。GitHubの静的データとローカルDBの内容は異なる場合があります。
+
 | GET | 取得内容 |
 |---|---|
 | `/api/v1/components?category=buttons&react=true&limit=20&offset=0` | 絞り込んだ候補。名前・用途などは `q` で検索。最大100件 |

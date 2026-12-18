@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   post "api/components", to: "catalog#create"
   delete "api/components/:slug", to: "catalog#destroy"
   scope "api/v1" do
+    get "/", to: "catalog#guide"
     get "components", to: "catalog#index"
     get "components/:slug", to: "catalog#show"
     get "components/:slug/code", to: "catalog#code"
