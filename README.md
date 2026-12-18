@@ -2,7 +2,39 @@
 
 コード・見た目・使い方を一緒に管理する最初のカタログです。
 
-## 起動
+## Rails＋Hotwire版（ローカル試作）
+
+Ruby 3.4.2、Rails 8.1、PostgreSQLで動作確認。PostgreSQLを起動し、ローカルの実行ユーザーに開発用とテスト用のDBを作成できる権限がある状態で実行します。
+
+```sh
+cd backend
+bundle install
+bin/rails db:prepare
+bin/rails db:seed
+bin/rails server -b 127.0.0.1 -p 3000
+```
+
+[図鑑を開く](http://localhost:3000/)。「保存」で検索すると、Turbo Frameが候補を最大8件表示します。Stimulusが候補の選択と矢印ボタンを受け取り、共通の `catalog.js` が目的の紙面を開きます。テストは `backend` 内で `bin/rails test` を実行します。
+
+- `db/seeds.rb` は元の `catalog.json` と `components/` から未登録IDだけを取り込みます。再実行で既存IDや削除済みデータを上書きしません。
+- Rails版の保存先は `ui_catalog_development` です。1部品が1行で、`html`、`css`、`js`、`react` 列にコードが入ります。削除時には `deleted_at` を記録し、一覧と取得APIから外します。
+- Rails版で追加・削除した内容はPython版やGitHubには同期されません。DBは別途バックアップしてください。しおりはブラウザ内にポートごとに保存します。
+- 画面用の `/catalog.json` は全件の登録情報をDBから組み立てます。コードは紙面を初めて開くときに読み込みます。大規模な件数での負荷検証は未実施です。
+- ローカル専用です。認証、所有者別の権限、公開範囲の管理は未実装です。外部に公開せず、信頼できるコードだけを登録してください。
+
+### AIから読む場合
+
+| GET | 取得内容 |
+|---|---|
+| `/api/v1/components?category=buttons&react=true&limit=20&offset=0` | 絞り込んだ候補。名前・用途などは `q` で検索。最大100件 |
+| `/api/v1/components/buttons` | 使い方、依存関係、コードへの参照先 |
+| `/api/v1/components/buttons/code` | 登録済み言語のソース本文 |
+
+### Rails版の依存先と利用条件
+
+[Rails](https://rubyonrails.org)、[Turbo Rails](https://github.com/hotwired/turbo-rails)、[Stimulus Rails](https://github.com/hotwired/stimulus-rails)、[Minitest](https://github.com/minitest/minitest) はMIT。[pg](https://github.com/ged/ruby-pg) はBSD-2-Clause、[Puma](https://puma.io) はBSD-3-Clause。再配布時は各ライセンスの著作権表示、条件、免責事項を保持し、BSD-3-Clauseでは無断で作者名を推薦に使わないでください。依存パッケージのバージョンは `backend/Gemfile.lock` に記録しています。
+
+## Python版の起動
 
 このフォルダで次のコマンドを実行して、http://localhost:8765 を開きます。
 

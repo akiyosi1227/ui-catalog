@@ -2,7 +2,7 @@
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UI部品カタログ</title>
 
-<link rel="stylesheet" href="catalog.css?v=20261218-7">
+<link rel="stylesheet" href="catalog.css?v=20261218-8">
 <link rel="stylesheet" href="catalog-forms.css?v=20261214">
 <header class="site-header" id="top">
   <div class="shell site-header-inner">
@@ -102,16 +102,19 @@
   </form>
 </details>
 <!-- 本と詳細は同じ文書に置く。renderRoute がURLを見て片方を表示する。 -->
-<section class="catalog-collection" id="collection" aria-label="部品の本">
+<!-- rails:hotwire -->
+<section data-controller="book" class="catalog-collection" id="collection" aria-label="部品の本">
   <div class="book-tools">
     <button id="contents-link" type="button">☰　目次</button>
     <button id="saved-link" type="button" aria-pressed="false">しおり</button>
     <p id="catalog-status" role="status">読み込み中…</p>
     <label class="component-search">
       <span class="sr-only">部品名・用途で検索</span>
-      <input type="search" id="component-search" placeholder="部品名・用途で検索" aria-controls="components" disabled>
+      <input type="search" id="component-search" data-action="input->book#search compositionend->book#search" placeholder="部品名・用途で検索" aria-controls="components" disabled>
     </label>
   </div>
+  <!-- Rails版だけが検索候補をここへ読み込む。入力中も本の操作状態は維持する。 -->
+  <turbo-frame id="book-matches" data-action="turbo:frame-load->book#ready" hidden></turbo-frame>
   <nav id="chapter-tabs" aria-label="章別目次"></nav>
   <!-- 起動時は表紙だけを見せ、登録情報を読み込んでから各部品の紙面を生成する。 -->
   <div class="book-stage closed">
@@ -131,7 +134,7 @@
           </g>
           <g fill="#304c40"><path d="M85 265Q70 213 86 102Q90 155 85 265M84 168Q42 161 44 116Q82 129 84 168M85 194Q92 143 136 141Q129 184 85 194M82 229Q36 219 34 178Q76 185 82 229M84 251Q94 202 149 199Q132 245 84 251"/></g>
         </svg>
-        <button type="button" id="open-book">本を開く　→</button>
+        <button type="button" id="open-book" data-action="book#turn" data-book-step-param="1">本を開く　→</button>
       </section>
       <nav id="contents-page" hidden class="leaf contents" aria-label="カテゴリ目次">
         <small>CONTENTS</small><h2>目次</h2>
@@ -145,9 +148,9 @@
   </div>
   <p id="catalog-empty" hidden><span></span> <button type="button" id="clear-catalog-search">すべて表示</button></p>
   <nav class="book-controls" aria-label="ページ移動">
-    <button type="button" id="prev-page" aria-label="前のページ">←</button>
+    <button type="button" id="prev-page" data-action="book#turn" data-book-step-param="-1" aria-label="前のページ">←</button>
     <output id="folio" aria-live="polite"></output>
-    <button type="button" id="next-page" aria-label="次のページ">→</button>
+    <button type="button" id="next-page" data-action="book#turn" data-book-step-param="1" aria-label="次のページ">→</button>
   </nav>
   <p class="book-hint">ページの端をドラッグ、または ← → キーでめくる</p>
 </section>
@@ -211,4 +214,4 @@
   <a href="AGENTS.md">AIへの指示</a>
   <a href="#top">ページ上部へ <span aria-hidden="true">↑</span></a>
 </footer></main>
-<script src="catalog.js?v=20261218-5" defer></script></html>
+<script src="catalog.js?v=20261218-6" defer></script></html>

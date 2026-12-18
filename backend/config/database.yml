@@ -1,0 +1,6 @@
+development:
+  adapter: postgresql
+  database: ui_catalog_development
+test:
+  adapter: postgresql
+  database: ui_catalog_test

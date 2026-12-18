@@ -804,3 +804,11 @@ body:has(#ai-selection:not([hidden])) #collection { padding-bottom:86px; }
 }
 [data-grip="right"]::after { right:0; }
 [data-grip="left"]::after { left:0; transform:scaleX(-1); }
+
+/* Railsが返す候補だけを更新し、章の付箋とは余白を空けて区別する。 */
+#book-matches nav { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 26px; }
+#book-matches button {
+  color:var(--accent-deep); background:var(--surface); border:1px solid var(--line);
+  min-height:40px; border-radius:8px; padding:6px 12px; cursor:pointer; overflow-wrap:anywhere;
+}
+#book-matches button:hover { background:var(--sage-soft); }

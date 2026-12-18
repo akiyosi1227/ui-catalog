@@ -1,0 +1,8 @@
+<turbo-frame id="book-matches">
+  <%# 一覧の部品IDだけを渡し、表示名と入力語はERBの既定のエスケープを使う。 %>
+  <nav aria-label="部品の検索候補" data-query="<%= @query %>">
+    <% @matches.each do |slug, name| %>
+      <button type="button" data-action="book#jump" data-book-id-param="<%= slug %>"><%= name %></button>
+    <% end %>
+  </nav>
+</turbo-frame>

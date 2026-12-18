@@ -1,0 +1,31 @@
+class Component < ActiveRecord::Base
+  belongs_to :category, optional: true
+  validates :slug, format: { with: /\A[a-zA-Z0-9_-]+\z/ }
+  validates :name, :html, presence: true
+  validates :name, length: { maximum: 200 }
+  scope :visible, -> { where(deleted_at: nil) }
+  # 一覧ではコード本文を読み込まない。プレビューを開いたときだけ別途取得する。
+  scope :summaries, -> { select(:id, :slug, :name, :purpose, :category_id, :metadata).includes(:category) }
+  SOURCES = { "html" => "html", "css" => "css", "js" => "js", "jsx" => "react" }.freeze
+
+  # 部品名・用途・カテゴリ・IDを対象に、空白区切りの全語を含む行を検索する。
+  def self.search(text)
+    text.unicode_normalize(:nfkc).split.reduce(left_joins(:category)) do |rows, term|
+      word = "%#{sanitize_sql_like(term)}%"
+      rows.where("concat_ws(' ', components.name, components.purpose, categories.label, components.slug) ILIKE ?", word)
+    end
+  end
+
+  def entry
+    metadata.merge("id" => slug, "name" => name, "purpose" => purpose,
+                   "category" => category&.slug || "uncategorized")
+  end
+
+  # パスは利用者から受け取らず、登録した言語と固有IDから組み立てる。
+  def assign_paths
+    self.metadata = metadata.merge("preview_path" => "index.html?component=#{slug}")
+    SOURCES.each do |ext, column|
+      metadata["#{column}_path"] = "components/#{slug}.#{ext}" unless self[column].nil?
+    end
+  end
+end

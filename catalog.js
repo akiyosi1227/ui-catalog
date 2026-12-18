@@ -418,9 +418,19 @@ function move(direction, progress = 0) {
   turn = {cancel};
   effects.at(-1)[1].onfinish = () => { if (turn?.cancel === cancel) cancel(); };
 }
-prev.onclick = () => move(-1);
-next.onclick = () => move(1);
-byId('open-book').onclick = () => next.click();
+// Rails版ではStimulusから操作を受け取り、単独版ではボタンから直接同じ処理を呼ぶ。
+collection.addEventListener('book:turn', event => move(event.detail));
+collection.addEventListener('book:jump', event => {
+  const page = byId(event.detail);
+  if (!page?.matches('#components .sample')) return;
+  revealComponent(page);
+  page.focus({preventScroll:true});
+});
+for (const button of [prev,next,byId('open-book')]) {
+  button.onclick = () => {
+    if (!collection.dataset.connected) move(Number(button.dataset.bookStepParam));
+  };
+}
 // 検索としおりの絞り込みを両方解除し、全ページの順序を復元してから指定位置を開く。
 function resetBook(index = 0) {
   componentSearch.value = '';
@@ -494,6 +504,8 @@ edges.forEach((edge,i) => {
 });
 // 部品の追加・削除や検索のたびに、章の目次、付箋、表示ページを同じ登録内容から組み直す。
 function filterComponents() {
+  // 検索解除やしおりへの切り替えで前の候補が残らないようにする。
+  byId('book-matches').hidden = true;
   const terms = searchTerms();
   const cards = [...componentList.querySelectorAll('.sample')];
   const toc = byId('category-jump');
