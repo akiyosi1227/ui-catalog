@@ -145,7 +145,7 @@ function renderAiSelection() {
       // 削除した行の次、末尾、元の操作欄の順にフォーカス先を探す。
       const nextRow = aiSelectionList.children[index] ?? aiSelectionList.lastElementChild;
       const nextFocus = nextRow?.querySelector('button')
-        ?? (collection.hidden ? detailBack : checkbox.closest('.sample').hidden ? componentSearch : checkbox);
+        ?? (collection.hidden ? detailBack : checkbox.closest('[hidden]') ? componentSearch : checkbox);
       nextFocus.focus();
     });
     item.append(element('span', component.name), remove);
@@ -284,6 +284,8 @@ const stage = collection.querySelector('.book-stage');
 // 単ページと見開きの境界。catalog.css のメディアクエリと同じ幅に保つ。
 const single = matchMedia('(max-width: 820px)');
 const edges = [...stage.querySelectorAll('.edge')];
+// 本文は上下2件で1枚。画面幅が変わっても紙面の中身と部品IDは変えない。
+const perPage = 2;
 const widthInPages = () => single.matches ? 1 : 2;
 // pages は現在の表示順、position は開いた先頭の添字（0始まり）。紙面に印刷する番号は data-folio に保持する。
 // drag は指を離すまでの操作、turn はページ移動後に再生中のアニメーションを管理する。
@@ -322,7 +324,7 @@ function paperCurve(side, bend) {
   return 'polygon('+top.concat(bottom).join(',')+')';
 }
 // ページ移動の共通処理。連打や画面幅の変更で前の操作が残らないよう、先に一時状態を解除する。
-function display(at) {
+function display(at, selectedCard = null) {
   if (drag) releaseGrip();
   turn?.cancel();
   turn = null;
@@ -336,26 +338,29 @@ function display(at) {
   chapterTabs.hidden = closed;
   collection.querySelector('.book-controls').hidden = closed || !open.length;
   collection.querySelector('.book-hint').hidden = closed || !open.length;
-  const activeChapter = pages[target]?.dataset.category ?? open.find(leaf => leaf.dataset.category)?.dataset.category;
+  const activeChapter = selectedCard?.dataset.category ?? pages[target]?.dataset.category ??
+    open.find(leaf => leaf.dataset.category)?.dataset.category;
   // 章の境目では左右のカテゴリが異なる。直接指定されたページを優先して付箋を1枚だけ伸ばす。
   for (const tab of chapterTabs.children) {
     if (activeChapter === tab.dataset.category) {
       tab.setAttribute('aria-current', 'location');
     } else tab.removeAttribute('aria-current');
   }
-  for (const leaf of componentList.children) {
+  // 検索対象外の部品は一時的に直下に退避する。操作の無効化は紙面にだけ設定し、再表示した部品に残さない。
+  for (const leaf of componentList.querySelectorAll(':scope > .leaf')) {
     const side = open.indexOf(leaf);
     leaf.hidden = side < 0;
     leaf.inert = side < 0;
     leaf.classList.toggle('verso', side === 0);
-    if (side >= 0) leaf.loadPreview?.();
+    // 上下それぞれのプレビューを初めて見えるタイミングで読み込む。
+    if (side >= 0) leaf.querySelectorAll('.sample').forEach(card => card.loadPreview?.());
   }
   stage.hidden = !open.length;
 
   prev.disabled = edges[0].disabled = !position;
   next.disabled = edges[1].disabled = adjacent(1) >= pages.length;
-  const numbers = open.filter(p => p.matches('.sample')).map(p => p.dataset.folio);
-  byId('folio').textContent = numbers.length ? numbers.join(' – ') + ' / ' + catalogComponents.size :
+  const numbers = open.filter(p => p.matches('.sheet')).map(p => p.dataset.folio);
+  byId('folio').textContent = numbers.length ? numbers.join(' – ') + ' / ' + pages.filter(p => p.matches('.sheet')).length :
     open.map(p => p === cover ? '表紙' : '目次').join(' ・ ');
 }
 // 移動先の状態を先に確定し、古い紙面を一時的に重ねてめくる。動きを減らす設定でも移動結果は同じ。
@@ -445,9 +450,9 @@ byId('contents-link').onclick = byId('restart-book').onclick = () => resetBook(1
 savedLink.onclick = () => { savedOnly = !savedOnly; filterComponents(); };
 // 端末の回転などで見開き数が変わったら、同じ部品を含む位置を新しい並びから探す。
 single.addEventListener('change', () => {
-  const current = pages[position];
+  const current = pages[position]?.querySelector('.sample') ?? pages[position];
   filterComponents();
-  display(pages.indexOf(current));
+  display(pages.indexOf(current?.closest('.leaf') ?? current));
 });
 // 入力欄のカーソル移動やダイアログ操作、ブラウザのショートカットを左右キーで奪わない。
 document.addEventListener('keydown', event => {
@@ -510,7 +515,8 @@ function filterComponents() {
   // 検索解除やしおりへの切り替えで前の候補が残らないようにする。
   byId('book-matches').hidden = true;
   const terms = searchTerms();
-  const cards = [...componentList.querySelectorAll('.sample')];
+  // 登録順を基準にする。検索によってDOM上の並びが変わっても元の順序で再構成できる。
+  const cards = [...catalogComponents.keys()].map(byId).filter(card => card?.matches('.sample'));
   const toc = byId('category-jump');
   toc.replaceChildren();
   chapterTabs.replaceChildren();
@@ -522,7 +528,7 @@ function filterComponents() {
     const button = element('button');
     button.type = 'button';
     button.append(element('small',pad(toc.children.length+1)),element('strong',label),
-      element('span',group.length+'件'),element('b','p. '+pad(ordered.length+1)));
+      element('span',group.length+'件'),element('b','p. '+pad(Math.floor(ordered.length/perPage)+1)));
     const tab = element('button');
     tab.type = 'button';
     tab.dataset.category = id;
@@ -531,7 +537,7 @@ function filterComponents() {
     // 章への移動では絞り込みを解除する。検索結果に章の先頭がない場合も必ず移動できるようにする。
     tab.onclick = button.onclick = () => {
       if (savedOnly || searchTerms().length) resetBook();
-      display(pages.indexOf(first));
+      display(pages.indexOf(first.closest('.sheet')), first);
       first.focus({preventScroll:true});
       if (stage.getBoundingClientRect().top < 0) chapterTabs.scrollIntoView({block:'start'});
     };
@@ -539,13 +545,40 @@ function filterComponents() {
     toc.append(button);
     ordered.push(...group);
   }
-  // 絞り込む前に通し番号を振る。検索結果やしおりでも元の図鑑と同じ番号で部品を探せる。
-  ordered.forEach((card,i) => {
-    card.dataset.folio = pad(i+1);
-    card.querySelector('.page-number').textContent = '—  '+pad(i+1)+'  —';
-  });
   const matches = ordered.filter(card => matchesSearch(card,terms) && (!savedOnly || saved.has(card.id)));
-  pages = terms.length || savedOnly ? matches : [cover,contents,...matches];
+  // 検索としおりでは該当部品を詰め直す。紙面番号は現在の結果内で振り、部品IDは元のまま保持する。
+  const sheets = [...componentList.querySelectorAll('.sheet')];
+  const totalSheets = Math.ceil(matches.length / perPage);
+  const visible = new Set(matches);
+  for (const card of cards) {
+    card.hidden = !visible.has(card);
+    if (card.hidden && card.parentNode !== componentList) componentList.append(card);
+  }
+  for (let i = 0; i < totalSheets; i++) {
+    let sheet = sheets[i];
+    if (!sheet) {
+      sheet = element('div');
+      sheet.className = 'leaf sheet';
+      sheet.append(element('div'));
+      sheet.lastElementChild.className = 'page-number';
+      componentList.append(sheet);
+      sheets.push(sheet);
+    }
+    const pair = matches.slice(i*perPage, (i+1)*perPage);
+    sheet.dataset.folio = pad(i+1);
+    sheet.dataset.category = pair[0].dataset.category;
+    const footer = sheet.querySelector('.page-number');
+    footer.textContent = '—  '+sheet.dataset.folio+'  —';
+    // 再配置する必要がある場合だけ移動し、対応ブラウザでは入力中のiframeの状態も保つ。
+    pair.forEach((card, slot) => {
+      const before = sheet.children[slot] || footer;
+      if (before === card) return;
+      if (sheet.moveBefore) sheet.moveBefore(card, before);
+      else sheet.insertBefore(card, before);
+    });
+  }
+  sheets.splice(totalSheets).forEach(sheet => sheet.remove());
+  pages = terms.length || savedOnly ? sheets : [cover,contents,...sheets];
   // 単独の表紙を除いた枚数が奇数なら、見開きの最後の空きに終了案内を入れる。
   if (!single.matches && (pages.length - firstSpread()) % 2) {
     endPage.querySelector('p').textContent = terms.length || savedOnly ? 'ここまでが該当する部品です' : '本を読み終えました';
@@ -560,8 +593,8 @@ function filterComponents() {
 function animateFilter() { filterComponents(); }
 // 追加直後の部品やURLから指定された部品が検索で隠れている場合、通常表示に戻して開く。
 function revealComponent(section, behavior = 'auto') {
-  if (!pages.includes(section)) resetBook();
-  display(pages.indexOf(section));
+  if (section.hidden) resetBook();
+  display(pages.indexOf(section.closest('.sheet')), section);
   stage.scrollIntoView({behavior,block:'nearest'});
 }
 function revealLinkedComponent() {
@@ -781,7 +814,7 @@ function updateColorPickers(id) {
   }
 }
 
-// 部品1件につき紙面を1枚作り、検索用の文字列を保持する。ソースの取得は初めて開いた時点まで待つ。
+// 部品ごとに独立した操作欄を作り、検索用の文字列を保持する。ソースの取得は初めて開いた時点まで待つ。
 function showComponent(component) {
   const section = element('section');
   section.className = 'sample';
@@ -818,7 +851,7 @@ function showComponent(component) {
     updateSaved();
     if (savedOnly) { filterComponents(); savedLink.focus(); }
   };
-  section.classList.add('leaf');
+  section.hidden = true;
   section.tabIndex = -1;
   const running = element('div');
   running.className = 'running-title';
@@ -826,9 +859,7 @@ function showComponent(component) {
   const tools = element('div');
   tools.className = 'page-tools';
   tools.append(colorPicker(component, section),actions);
-  const number = element('div');
-  number.className = 'page-number';
-  section.append(running,title,element('p',component.purpose),preview,tools,number);
+  section.append(running,title,element('p',component.purpose),preview,tools);
   componentList.append(section);
   updateColorPickers(component.id);
   // 呼び出し直後に関数を外して、読み込み中にページを往復してもiframeが重複しないようにする。

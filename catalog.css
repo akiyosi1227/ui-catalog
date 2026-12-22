@@ -812,3 +812,24 @@ body:has(#ai-selection:not([hidden])) #collection { padding-bottom:86px; }
   min-height:40px; border-radius:8px; padding:6px 12px; cursor:pointer; overflow-wrap:anywhere;
 }
 #book-matches button:hover { background:var(--sage-soft); }
+
+/* 1枚の紙に2部品を縦に並べ、紙の質感とページ番号は紙面単位で共有する。 */
+#components .leaf.sheet { padding:18px clamp(28px,2.5vw,38px) 12px; min-height:0; }
+#components .sheet .sample {
+  display:flex; flex-direction:column; flex:1 0 auto;
+  padding:0; background:transparent; border:0; border-radius:0; box-shadow:none; animation:none;
+}
+#components .sheet .sample + .sample { margin-top:15px; padding-top:13px; border-top:1px solid #cbbda5; }
+.sheet .running-title { padding:0; border:0; }
+.sheet .running-title small { font-size:.72rem; }
+#components .sheet .component-heading { font-size:clamp(1.06rem,1.5vw,1.3rem); line-height:1.35; margin:0; }
+#components .sheet .sample > p { min-height:0; font-size:.84rem; line-height:1.5; margin:4px 0 8px; }
+#components .sheet .component-preview { min-height:0; flex:1 0 132px; }
+.sheet .page-tools { margin-top:8px; gap:6px; }
+.sheet .page-number { margin-top:10px; }
+.sheet .sample:has(.component-ai-selection input:checked) .component-ai-selection { background:var(--sage-soft); }
+@media(max-width:820px) {
+  #components .leaf.sheet { padding:12px 22px 10px; }
+  #components .sheet .component-preview { flex-basis:140px; }
+  .sheet .page-tools .preview-swatches { gap:4px; }
+}
