@@ -1,0 +1,20 @@
+/* サウナの混雑案内専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-capacity {
+  --tone: #215348;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #e1eee5;
+  color: #215348;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-capacity small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-capacity strong { font-size: 20px; letter-spacing: .1em; }
+.sauna-capacity meter { display: block; width: 100%; height: 18px; }
+.sauna-capacity div:last-child { width: 40%; text-align: right; }

@@ -1,0 +1,19 @@
+/* ネオンのハイスコア専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.neon-score {
+  --tone: #5beef8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 14px;
+  background: #121022;
+  color: #faf7ff;
+  font: 600 14px/1.4 ui-monospace, monospace;
+}
+.neon-score small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.neon-score strong { letter-spacing: .05em; font-size: clamp(22px, 8vw, 32px); color: var(--tone); text-shadow: 0 0 10px #61eaff88; }
+.neon-score b { padding: 6px 10px; border: 1px solid #ffdc70; color: #ffdc70; transform: skew(-9deg); }

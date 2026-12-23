@@ -1,0 +1,23 @@
+/* サウナの入館受付専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-checkin {
+  --tone: #8a391e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #f5e7d1;
+  color: #8a391e;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-checkin small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-checkin :is(button) { font: inherit; color: inherit; cursor: pointer; }
+.sauna-checkin :is(button):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.sauna-checkin :is(button):disabled { opacity: .5; cursor: not-allowed; }
+.sauna-checkin { justify-content: center; gap: 20px; }
+.sauna-checkin button { padding: 12px 18px; border-radius: 4px; background: var(--tone); color: #fff8ec; border: 1px solid var(--tone); letter-spacing: .1em; }
+.sauna-checkin button[aria-pressed=true] { color: var(--tone); background: transparent; }

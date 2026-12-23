@@ -1,0 +1,23 @@
+/* サウナの貸切枠選択専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-slot {
+  --tone: #304c3d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #e4ecde;
+  color: #304c3d;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-slot small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-slot :is(select) { font: inherit; color: inherit; cursor: pointer; }
+.sauna-slot :is(select):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.sauna-slot :is(select):disabled { opacity: .5; cursor: not-allowed; }
+.sauna-slot select { padding: 10px 5px; max-width: 49%; border: 0; border-bottom: 2px solid var(--tone); background: transparent; }
+/* 幅の狭い紙面でも時刻や単位を同じ行に収める。 */
+.sauna-slot { padding-inline: 10px; gap: 5px; }

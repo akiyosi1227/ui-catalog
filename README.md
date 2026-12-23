@@ -109,3 +109,32 @@ JavaScriptはカタログ画面から分離したプレビュー内で動きま�
 ## カタログの見出し書体
 
 サイト名と見出しには [Kaisei Decol Bold](https://github.com/google/fonts/tree/main/ofl/kaiseidecol) を使用しています。Copyright 2020 The Kaisei Project Authors。配布元のフォントを変更せず `fonts/kaisei-decol/` に同梱しています。[SIL Open Font License 1.1](fonts/kaisei-decol/OFL.txt) に従い、再配布時は著作権表示とライセンスを添付してください。フォント単体での販売はできません。
+
+## ネオンとサウナの部品
+
+「ネオン」「サウナ」で検索できます。ネオンの検索結果には既存のタブナビゲーションも含まれます。Rails版の既存DBには `backend` で `bin/rails db:seed` を実行すると未登録分だけ追加されます。
+
+20件ともこのカタログ用のオリジナルで、外部素材・追加ライブラリは使っていません。音量は既存の `range-input` の数値同期、消音は `switch` のチェックボックスとつまみの構造を応用しました。個別に取り出せるよう、部品ごとにCSSを分けています。JSがある部品はHTMLの後で読み込みます。操作はプレビュー内で完結し、予約・決済・実機操作は行いません。
+
+| 部品名 | 固定ID | ファイル | 動作 |
+|---|---|---|---|
+| ネオンの電源ボタン | `neon-power` | [HTML](components/neon-power.html) [CSS](components/neon-power.css) [JS](components/neon-power.js) | 押すと待機と起動が切り替わります。実機は操作しません。 |
+| ネオンのお気に入り | `neon-favorite` | [HTML](components/neon-favorite.html) [CSS](components/neon-favorite.css) [JS](components/neon-favorite.js) | ハートと選択状態を切り替えます。再読み込みで戻ります。 |
+| ネオンの音量スライダー | `neon-gain` | [HTML](components/neon-gain.html) [CSS](components/neon-gain.css) [JS](components/neon-gain.js) | ドラッグや矢印キーで数値を更新します。音は出ません。 |
+| ネオンのプレイヤー名入力 | `neon-alias` | [HTML](components/neon-alias.html) [CSS](components/neon-alias.css) [JS](components/neon-alias.js) | 入力に合わせて文字数を表示します。送信はしません。 |
+| ネオンの通信ステータス | `neon-signal` | [HTML](components/neon-signal.html) [CSS](components/neon-signal.css) | 固定値の通信表示です。ネットワーク計測は行いません。 |
+| ネオンの充電メーター | `neon-charge` | [HTML](components/neon-charge.html) [CSS](components/neon-charge.css) | 残量70%の表示見本です。端末情報は読み取りません。 |
+| ネオンのイベントチケット | `neon-pass` | [HTML](components/neon-pass.html) [CSS](components/neon-pass.css) | 架空の入場券です。発券や認証機能はありません。 |
+| ネオンのハイスコア | `neon-score` | [HTML](components/neon-score.html) [CSS](components/neon-score.css) | スコアと順位は固定の見本です。 |
+| ネオンの走行モード選択 | `neon-mode` | [HTML](components/neon-mode.html) [CSS](components/neon-mode.css) | 選んだモードを点灯します。車両の設定は変えません。 |
+| ネオンの消音スイッチ | `neon-mute` | [HTML](components/neon-mute.html) [CSS](components/neon-mute.css) | スイッチの状態だけが変わります。マイクへはアクセスしません。 |
+| サウナの入館受付 | `sauna-checkin` | [HTML](components/sauna-checkin.html) [CSS](components/sauna-checkin.css) [JS](components/sauna-checkin.js) | 押すと受付済みになり、再度押すと戻ります。施設への送信はありません。 |
+| サウナのセット記録 | `sauna-rounds` | [HTML](components/sauna-rounds.html) [CSS](components/sauna-rounds.css) [JS](components/sauna-rounds.js) | 加算と取り消しができます。0未満にはならず、再読み込みで初期化します。 |
+| サウナの入館料金計算 | `sauna-fee` | [HTML](components/sauna-fee.html) [CSS](components/sauna-fee.css) [JS](components/sauna-fee.js) | 選択したプランの見本料金を円で表示します。決済は行いません。 |
+| サウナの貸切枠選択 | `sauna-slot` | [HTML](components/sauna-slot.html) [CSS](components/sauna-slot.css) | 空き枠だけ選択できます。予約は確定しません。 |
+| サウナの混雑案内 | `sauna-capacity` | [HTML](components/sauna-capacity.html) [CSS](components/sauna-capacity.css) | 空き状況は固定の見本です。自動更新しません。 |
+| サウナのロウリュ予告 | `sauna-loyly` | [HTML](components/sauna-loyly.html) [CSS](components/sauna-loyly.css) | 開催予定の見本です。時刻は自動で進みません。 |
+| サウナの室温と湿度 | `sauna-heat` | [HTML](components/sauna-heat.html) [CSS](components/sauna-heat.css) | 固定値の見本です。温湿度計には接続しません。 |
+| サウナの水風呂案内 | `sauna-bath` | [HTML](components/sauna-bath.html) [CSS](components/sauna-bath.css) | 水温と水深は施設情報の見本です。 |
+| サウナの休憩場所ガイド | `sauna-rest` | [HTML](components/sauna-rest.html) [CSS](components/sauna-rest.css) [JS](components/sauna-rest.js) | ボタンで屋外と屋内の案内を切り替えます。 |
+| サウナの持ち物チェック | `sauna-packing` | [HTML](components/sauna-packing.html) [CSS](components/sauna-packing.css) | 各持ち物を個別にチェックできます。端末への保存はしません。 |

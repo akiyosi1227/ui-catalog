@@ -1,0 +1,19 @@
+/* サウナのロウリュ予告専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-loyly {
+  --tone: #ffdeb0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #843b24;
+  color: #ffdeb0;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-loyly small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-loyly { justify-content: center; gap: 28px; }
+.sauna-loyly time { font: 30px/1.25 Georgia,serif; letter-spacing: .07em; }

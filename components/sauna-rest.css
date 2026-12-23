@@ -1,0 +1,21 @@
+/* サウナの休憩場所ガイド専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-rest {
+  --tone: #264b37;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #e2ebd9;
+  color: #264b37;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-rest small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-rest :is(button) { font: inherit; color: inherit; cursor: pointer; }
+.sauna-rest :is(button):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.sauna-rest :is(button):disabled { opacity: .5; cursor: not-allowed; }
+.sauna-rest button { background: transparent; border: 1px solid currentColor; padding: 10px 8px; border-radius: 5px; font-size: 13px; }

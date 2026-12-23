@@ -1,0 +1,22 @@
+/* ネオンのイベントチケット専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.neon-pass {
+  --tone: #ff96e1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 14px;
+  background: #260f31;
+  color: #faf7ff;
+  font: 600 14px/1.4 ui-monospace, monospace;
+}
+.neon-pass small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.neon-pass { border: 1px solid #fa78d8; }
+.neon-pass strong { font: italic 900 clamp(16px, 5.5vw, 23px) Arial,sans-serif; text-shadow: 2px 2px #ae219c, 0 0 10px #ff66e488; }
+.neon-pass div:last-child { padding: 6px 0 6px 10px; border-left: 2px dashed var(--tone); font-size: 17px; white-space: nowrap; }
+/* 幅の狭い紙面でも時刻や単位を同じ行に収める。 */
+.neon-pass { padding-inline: 10px; gap: 5px; }

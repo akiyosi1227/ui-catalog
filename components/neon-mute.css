@@ -1,0 +1,28 @@
+/* ネオンの消音スイッチ専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.neon-mute {
+  --tone: #ff739a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 14px;
+  background: #121022;
+  color: #faf7ff;
+  font: 600 14px/1.4 ui-monospace, monospace;
+}
+.neon-mute small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.neon-mute :is(input) { font: inherit; color: inherit; cursor: pointer; }
+.neon-mute :is(input):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.neon-mute :is(input):disabled { opacity: .5; cursor: not-allowed; }
+.neon-mute label { position: relative; width: 100%; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.neon-mute input { position: absolute; right: 0; opacity: 0; width: 64px; height: 40px; }
+.neon-mute i { padding: 4px; width: 52px; border-radius: 30px; border: 2px solid #9e99b2; }
+.neon-mute i::before { content: ""; display: block; background: #aaa5be; width: 24px; height: 24px; border-radius: 50%; }
+.neon-mute input:checked + i { border-color: var(--tone); }
+.neon-mute input:checked + i::before { transform: translateX(28px); background: var(--tone); box-shadow: 0 0 12px var(--tone); }
+.neon-mute input:focus-visible + i { outline: 2px solid white; outline-offset: 4px; }
+.neon-mute input:disabled + i { opacity: .5; }

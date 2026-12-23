@@ -1,0 +1,21 @@
+/* ネオンの充電メーター専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.neon-charge {
+  --tone: #ffca64;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 14px;
+  background: #121022;
+  color: #faf7ff;
+  font: 600 14px/1.4 ui-monospace, monospace;
+}
+.neon-charge small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.neon-charge strong { font-size: 24px; }
+.neon-charge div:last-child { display: flex; gap: 4px; padding: 5px; border: 1px solid var(--tone); border-radius: 5px; width: 60%; }
+.neon-charge i { flex: 1; height: 24px; background: #39304c; }
+.neon-charge i:nth-child(-n+7) { background: var(--tone); box-shadow: 0 0 8px #ffbf5377; }

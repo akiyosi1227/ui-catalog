@@ -1,0 +1,24 @@
+/* サウナのセット記録専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-rounds {
+  --tone: #304c3d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #e4ecde;
+  color: #304c3d;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-rounds small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-rounds :is(button) { font: inherit; color: inherit; cursor: pointer; }
+.sauna-rounds :is(button):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.sauna-rounds :is(button):disabled { opacity: .5; cursor: not-allowed; }
+.sauna-rounds div { flex: 1; }
+.sauna-rounds output { font-size: 26px; }
+.sauna-rounds button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--tone); background: transparent; font-size: 20px; }
+.sauna-rounds button:last-child { background: var(--tone); color: white; }

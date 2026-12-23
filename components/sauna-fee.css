@@ -1,0 +1,22 @@
+/* サウナの入館料金計算専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-fee {
+  --tone: #5e361e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #f5e7d1;
+  color: #5e361e;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-fee small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-fee :is(select) { font: inherit; color: inherit; cursor: pointer; }
+.sauna-fee :is(select):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.sauna-fee :is(select):disabled { opacity: .5; cursor: not-allowed; }
+.sauna-fee select { padding: 7px; border: 1px solid #ac947b; background: #fffaf1; border-radius: 4px; min-width: 96px; }
+.sauna-fee output { font-size: 21px; }

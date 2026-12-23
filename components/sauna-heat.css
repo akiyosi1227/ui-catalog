@@ -1,0 +1,19 @@
+/* サウナの室温と湿度専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-heat {
+  --tone: #ffe1ad;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #513326;
+  color: #ffe1ad;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-heat small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-heat strong { font: 30px/1.25 Georgia,serif; }
+.sauna-heat div { flex: 1; padding-left: 10px; border-left: 1px solid #c99970; }

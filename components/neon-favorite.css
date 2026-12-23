@@ -1,0 +1,24 @@
+/* ネオンのお気に入り専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.neon-favorite {
+  --tone: #ff78c9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 14px;
+  background: #121022;
+  color: #faf7ff;
+  font: 600 14px/1.4 ui-monospace, monospace;
+}
+.neon-favorite small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.neon-favorite :is(button) { font: inherit; color: inherit; cursor: pointer; }
+.neon-favorite :is(button):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.neon-favorite :is(button):disabled { opacity: .5; cursor: not-allowed; }
+.neon-favorite svg { color: var(--tone); filter: drop-shadow(0 0 4px var(--tone)); }
+.neon-favorite div { flex: 1; }
+.neon-favorite button { background: #35162e; border: 1px solid var(--tone); border-radius: 50%; width: 46px; height: 46px; color: var(--tone); font: 28px/1 sans-serif; }
+.neon-favorite button[aria-pressed=true] { text-shadow: 0 0 10px var(--tone); }

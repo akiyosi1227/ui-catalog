@@ -1,0 +1,21 @@
+/* サウナの水風呂案内専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-bath {
+  --tone: #194d61;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #dceff1;
+  color: #194d61;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-bath small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-bath strong { font: 24px/1.3 Georgia,serif; }
+.sauna-bath span { font-size: 12px; border-block: 1px solid #7ea9b2; padding: 5px 0; }
+/* 幅の狭い紙面でも時刻や単位を同じ行に収める。 */
+.sauna-bath { padding-inline: 10px; gap: 5px; }

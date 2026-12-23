@@ -1,0 +1,19 @@
+/* ネオンの通信ステータス専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.neon-signal {
+  --tone: #50ffc4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 14px;
+  background: #091c24;
+  color: #faf7ff;
+  font: 600 14px/1.4 ui-monospace, monospace;
+}
+.neon-signal small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.neon-signal svg { color: var(--tone); filter: drop-shadow(0 0 4px var(--tone)); }
+.neon-signal strong { font-size: 18px; }

@@ -1,0 +1,28 @@
+/* ネオンの走行モード選択専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.neon-mode {
+  --tone: #ba98ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 14px;
+  background: #121022;
+  color: #faf7ff;
+  font: 600 14px/1.4 ui-monospace, monospace;
+}
+.neon-mode small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.neon-mode :is(input) { font: inherit; color: inherit; cursor: pointer; }
+.neon-mode :is(input):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.neon-mode :is(input):disabled { opacity: .5; cursor: not-allowed; }
+.neon-mode fieldset { width: 100%; min-width: 0; padding: 0; margin: 0; border: none; }
+.neon-mode legend { font-size: 11px; letter-spacing: .14em; margin-bottom: 6px; }
+.neon-mode label { display: inline-block; position: relative; width: 33.33%; }
+.neon-mode input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; }
+.neon-mode span { display: block; text-align: center; padding: 10px 0; background: #292239; }
+.neon-mode input:checked + span { background: var(--tone); color: #151122; box-shadow: 0 0 12px #ad87ff88; }
+.neon-mode input:focus-visible + span { outline: 2px solid white; outline-offset: 2px; }
+.neon-mode input:disabled + span { opacity: .5; }

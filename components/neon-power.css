@@ -1,0 +1,22 @@
+/* ネオンの電源ボタン専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.neon-power {
+  --tone: #5beef8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 14px;
+  background: #121022;
+  color: #faf7ff;
+  font: 600 14px/1.4 ui-monospace, monospace;
+}
+.neon-power small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.neon-power :is(button) { font: inherit; color: inherit; cursor: pointer; }
+.neon-power :is(button):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.neon-power :is(button):disabled { opacity: .5; cursor: not-allowed; }
+.neon-power button { min-width: 100px; min-height: 44px; border: 2px solid var(--tone); border-radius: 30px; background: transparent; color: var(--tone); box-shadow: 0 0 12px #5beef854, inset 0 0 10px #5beef830; }
+.neon-power button[aria-pressed=true] { background: var(--tone); color: #101322; box-shadow: 0 0 17px var(--tone); }

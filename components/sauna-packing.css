@@ -1,0 +1,25 @@
+/* サウナの持ち物チェック専用の配色。カタログの紙面や隣の部品にスタイルを広げない。 */
+.sauna-packing {
+  --tone: #5e361e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 440px;
+  min-height: 88px;
+  padding: 12px clamp(9px, 4vw, 16px);
+  border-radius: 8px;
+  background: #f5e7d1;
+  color: #5e361e;
+  font: 600 14px/1.4 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.sauna-packing small { display: block; font: bold 10px/1.6 system-ui, sans-serif; letter-spacing: .14em; color: var(--tone); }
+.sauna-packing :is(input) { font: inherit; color: inherit; cursor: pointer; }
+.sauna-packing :is(input):focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.sauna-packing :is(input):disabled { opacity: .5; cursor: not-allowed; }
+.sauna-packing fieldset { padding: 0; margin: 0; border: 0; min-width: 0; width: 100%; }
+.sauna-packing legend { font-size: 16px; letter-spacing: .2em; }
+.sauna-packing label { display: inline-flex; align-items: center; padding: 8px 2px; gap: 4px; cursor: pointer; font-size: 13px; }
+.sauna-packing input { margin: 0; width: 17px; height: 17px; accent-color: var(--tone); }
+.sauna-packing label:has(:checked) { text-decoration: line-through; }
