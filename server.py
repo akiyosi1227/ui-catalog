@@ -53,7 +53,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(data, dict):
                 raise ValueError('入力形式を確認してください。')
             fields = (
-                'name', 'purpose', 'category', 'html', 'css', 'js', 'react',
+                'name', 'purpose', 'category', 'concept', 'html', 'css', 'js', 'react',
                 'source_url', 'license', 'usage', 'behavior'
             )
             if any(not isinstance(data.get(key, ''), str) for key in fields):
@@ -83,6 +83,12 @@ class Handler(SimpleHTTPRequestHandler):
                     'dependencies': [], 'source_url': data.get('source_url', '').strip(),
                     'license': data.get('license', '').strip(), 'origin': 'ユーザーが追加したコード'
                 }
+                # Rails版と同じく、空欄は属性なしとして扱い、検索用の予約語は登録しない。
+                concept = data.get('concept', '').strip()
+                if concept == '未設定' or len(concept) > 40:
+                    raise ValueError('未設定以外のコンセプト名を40文字以内で入力してください。')
+                if concept:
+                    component['concept'] = concept
                 source_fields = ['html', 'css', 'js']
                 if data.get('react', '').strip():
                     component['react_path'] = f'components/{slug}.jsx'

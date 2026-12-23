@@ -8,7 +8,13 @@ Component.transaction do
   data.fetch("components").each do |item|
     slug = item.fetch("id")
     # 再実行しても編集内容を上書きせず、削除済み部品も復活させない。
-    next if Component.exists?(slug: slug)
+    if (existing = Component.find_by(slug: slug))
+      # 既存DBへの移行では欠けているコンセプトだけ補う。コードや設定済みの値、削除済みの行は変更しない。
+      if item["concept"].present? && !existing.deleted_at && !existing.metadata.key?("concept")
+        existing.update!(metadata: existing.metadata.merge("concept" => item["concept"]))
+      end
+      next
+    end
     category = item["category"] == "uncategorized" ? nil : Category.find_by!(slug: item.fetch("category"))
     sources = {}
     Component::SOURCES.each do |ext, column|

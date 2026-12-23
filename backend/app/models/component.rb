@@ -8,11 +8,22 @@ class Component < ActiveRecord::Base
   scope :summaries, -> { select(:id, :slug, :name, :purpose, :category_id, :metadata).includes(:category) }
   SOURCES = { "html" => "html", "css" => "css", "js" => "js", "jsx" => "react" }.freeze
 
-  # 部品名・用途・カテゴリ・IDを対象に、空白区切りの全語を含む行を検索する。
+  # 紙面の候補とAI検索で同じ絞り込みを使う。未設定は属性がない旧データも含める。
+  def self.filtered(category, concept)
+    rows = all
+    if category.present?
+      rows = category == "uncategorized" ? rows.where(category_id: nil) :
+        rows.joins(:category).where(categories: { slug: category.to_s })
+    end
+    return rows if concept.blank?
+    rows.where("COALESCE(NULLIF(metadata->>'concept', ''), '未設定') = ?", concept.to_s)
+  end
+
+  # 部品名・用途・カテゴリ・コンセプト・IDを対象に、空白区切りの全語を含む行を検索する。
   def self.search(text)
     text.unicode_normalize(:nfkc).split.reduce(left_joins(:category)) do |rows, term|
       word = "%#{sanitize_sql_like(term)}%"
-      rows.where("concat_ws(' ', components.name, components.purpose, categories.label, components.slug) ILIKE ?", word)
+      rows.where("concat_ws(' ', components.name, components.purpose, categories.label, metadata->>'concept', components.slug) ILIKE ?", word)
     end
   end
 
@@ -20,7 +31,7 @@ class Component < ActiveRecord::Base
   def candidate
     info = entry
     base = "/api/v1/components/#{slug}"
-    info.slice("id", "name", "category", "purpose", "behavior", "react_path").merge(
+    info.slice("id", "name", "category", "concept", "purpose", "behavior", "react_path").merge(
       "languages" => SOURCES.values.select { |key| info["#{key}_path"].present? },
       "dependencies" => info["dependencies"],
       "detail_url" => base, "code_url" => "#{base}/code"

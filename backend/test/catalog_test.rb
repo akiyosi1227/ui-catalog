@@ -62,4 +62,33 @@ class CatalogTest < ActionDispatch::IntegrationTest
     get candidate["code_url"], params: {languages: "metadata"}
     assert_response :bad_request
   end
+
+  # 同じ部品名でも機能とデザインを区別し、TurboとAIに同じ候補を返す。
+  test "concept and category constrain both search paths" do
+    Category.find_or_create_by!(slug: "test-buttons") { |row| row.label = "テスト操作" }
+    fields = @payload.merge(category: "test-buttons", concept: " 温浴 ")
+    post "/api/components", params: fields, headers: @headers, as: :json
+    assert_response :created
+    id = response.parsed_body.fetch("id")
+    [fields.except(:category), fields.except(:concept)].each do |other|
+      post "/api/components", params: other, headers: @headers, as: :json
+      assert_response :created
+    end
+    get "/api/v1"
+    assert_includes response.parsed_body["concepts"], "温浴"
+    filters = {category: "test-buttons", concept: "温浴", q: "試験用"}
+    get "/api/v1/components", params: filters
+    assert_equal [id], response.parsed_body["components"].pluck("id")
+    assert_equal "温浴", response.parsed_body.dig("components", 0, "concept")
+    get "/search", params: filters
+    assert_select "turbo-frame button", count: 1
+    assert_select "button[data-book-id-param=?]", id
+    # 空欄の部品と任意の未知の名前を混同しない。
+    get "/api/v1/components", params: filters.merge(concept: "未設定")
+    assert_equal 1, response.parsed_body["total"]
+    get "/api/v1/components", params: filters.merge(concept: "別テーマ")
+    assert_equal 0, response.parsed_body["total"]
+    post "/api/components", params: fields.merge(concept: "未設定"), headers: @headers, as: :json
+    assert_response :unprocessable_content
+  end
 end

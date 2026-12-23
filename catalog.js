@@ -22,6 +22,26 @@ const aiSelected = new Map();
 let aiCopyReset;
 const categoryField = document.getElementById('component-category');
 const categoryLabels = new Map();
+const categoryFilter = document.getElementById('category-filter');
+const conceptFilter = document.getElementById('concept-filter');
+
+// 部品の追加・削除後も実在する名前だけを候補にする。最後の1件を削除した場合は全件に戻す。
+function refreshFilters() {
+  const cards = [...catalogComponents.values()];
+  const concepts = new Set(cards.map(card => card.concept).filter(Boolean));
+  const suggestions = document.getElementById('concept-options');
+  suggestions.replaceChildren(...Array.from(concepts, name => new Option(name, name)));
+  const categories = [...categoryLabels].filter(([id]) => cards.some(card => card.category === id));
+  const choices = Array.from(concepts, name => [name, name]);
+  // 「未設定」は検索専用。空欄のまま保存した部品を特定のデザインとみなさない。
+  if (cards.some(card => !card.concept)) choices.push(['未設定', '未設定']);
+  for (const [select, options] of [[categoryFilter, categories], [conceptFilter, choices]]) {
+    const previous = select.value;
+    select.replaceChildren(new Option('すべて', ''), ...options.map(([id, label]) => new Option(label, id)));
+    if (options.some(([id]) => id === previous)) select.value = previous;
+    select.disabled = !options.length;
+  }
+}
 // 部品IDから登録情報を引き、同じ登録情報を使う一覧と詳細ではソースの取得結果を共有する。
 const catalogComponents = new Map();
 const componentSources = new WeakMap();
@@ -92,7 +112,7 @@ function aiComponentDetails(component, index) {
   const colorIndex = selectedPreviewColors.get(component.id) ?? 0;
   const [colorName, colorHex] = previewColors[colorIndex];
   const description = [
-    ['部品名', component.name], ['部品ID', component.id],
+    ['部品名', component.name], ['部品ID', component.id], ['コンセプト', component.concept],
     ['用途', component.purpose], ['使い方', component.usage], ['動作', component.behavior],
     ['配色', colorIndex ? colorName + ' ' + colorHex : '元のソースの配色'],
     ['依存関係', component.dependencies?.join('、')],
@@ -439,9 +459,11 @@ for (const button of [prev,next,byId('open-book')]) {
     if (!collection.dataset.connected) move(Number(button.dataset.bookStepParam));
   };
 }
-// 検索としおりの絞り込みを両方解除し、全ページの順序を復元してから指定位置を開く。
+// 検索・カテゴリ・コンセプト・しおりをすべて解除し、全ページの順序を復元してから指定位置を開く。
 function resetBook(index = 0) {
   componentSearch.value = '';
+  categoryFilter.value = '';
+  conceptFilter.value = '';
   savedOnly = false;
   filterComponents();
   display(index);
@@ -515,6 +537,9 @@ function filterComponents() {
   // 検索解除やしおりへの切り替えで前の候補が残らないようにする。
   byId('book-matches').hidden = true;
   const terms = searchTerms();
+  const category = categoryFilter.value;
+  const concept = conceptFilter.value;
+  const filtering = Boolean(terms.length || savedOnly || category || concept);
   // 登録順を基準にする。検索によってDOM上の並びが変わっても元の順序で再構成できる。
   const cards = [...catalogComponents.keys()].map(byId).filter(card => card?.matches('.sample'));
   const toc = byId('category-jump');
@@ -524,7 +549,8 @@ function filterComponents() {
   for (const [id,label] of categoryLabels) {
     const group = cards.filter(card => card.dataset.category === id);
     if (!group.length) continue;
-    const first = group[0];
+    // 付箋から別カテゴリへ移るときもコンセプトは保持する。該当なしの章は押せないようにする。
+    const first = group.find(card => !concept || card.dataset.concept === concept);
     const button = element('button');
     button.type = 'button';
     button.append(element('small',pad(toc.children.length+1)),element('strong',label),
@@ -532,11 +558,18 @@ function filterComponents() {
     const tab = element('button');
     tab.type = 'button';
     tab.dataset.category = id;
+    tab.disabled = !first;
     tab.setAttribute('aria-controls', 'components');
     tab.append(element('span', pad(toc.children.length+1)), document.createTextNode(label));
-    // 章への移動では絞り込みを解除する。検索結果に章の先頭がない場合も必ず移動できるようにする。
+    // 章移動では従来どおり検索としおりを解除し、カテゴリ指定中なら選択先の章に切り替える。
     tab.onclick = button.onclick = () => {
-      if (savedOnly || searchTerms().length) resetBook();
+      if (!first) return;
+      if (savedOnly || terms.length || category) {
+        componentSearch.value = '';
+        savedOnly = false;
+        if (category) categoryFilter.value = id;
+        filterComponents();
+      }
       display(pages.indexOf(first.closest('.sheet')), first);
       first.focus({preventScroll:true});
       if (stage.getBoundingClientRect().top < 0) chapterTabs.scrollIntoView({block:'start'});
@@ -545,7 +578,11 @@ function filterComponents() {
     toc.append(button);
     ordered.push(...group);
   }
-  const matches = ordered.filter(card => matchesSearch(card,terms) && (!savedOnly || saved.has(card.id)));
+  // 条件をすべて満たす部品だけを詰め直す。選択中のAI用部品やしおり自体は消さない。
+  const matches = ordered.filter(card =>
+    (!category || card.dataset.category === category) &&
+    (!concept || card.dataset.concept === concept) &&
+    matchesSearch(card, terms) && (!savedOnly || saved.has(card.id)));
   // 検索としおりでは該当部品を詰め直す。紙面番号は現在の結果内で振り、部品IDは元のまま保持する。
   const sheets = [...componentList.querySelectorAll('.sheet')];
   const totalSheets = Math.ceil(matches.length / perPage);
@@ -578,19 +615,21 @@ function filterComponents() {
     });
   }
   sheets.splice(totalSheets).forEach(sheet => sheet.remove());
-  pages = terms.length || savedOnly ? sheets : [cover,contents,...sheets];
+  pages = filtering ? sheets : [cover,contents,...sheets];
   // 単独の表紙を除いた枚数が奇数なら、見開きの最後の空きに終了案内を入れる。
   if (!single.matches && (pages.length - firstSpread()) % 2) {
-    endPage.querySelector('p').textContent = terms.length || savedOnly ? 'ここまでが該当する部品です' : '本を読み終えました';
+    endPage.querySelector('p').textContent = filtering ? 'ここまでが該当する部品です' : '本を読み終えました';
     pages.push(endPage);
   }
   status.textContent = (matches.length === cards.length ? '' : matches.length+' / ')+cards.length+' 件';
   emptyResults.hidden = !!pages.length;
-  emptyResults.querySelector('span').textContent = savedOnly && !terms.length ? '各ページの「しおり」を押すと、ここに保存されます。' : '該当する部品がありません。';
+  emptyResults.querySelector('span').textContent = savedOnly && !terms.length && !category && !concept ? '各ページの「しおり」を押すと、ここに保存されます。' : '該当する部品がありません。';
   updateSaved();
   display(0);
 }
 function animateFilter() { filterComponents(); }
+// Railsが使えない静的版でも同じ操作で紙面を再構成する。
+for (const select of [categoryFilter, conceptFilter]) select.addEventListener('change', filterComponents);
 // 追加直後の部品やURLから指定された部品が検索で隠れている場合、通常表示に戻して開く。
 function revealComponent(section, behavior = 'auto') {
   if (section.hidden) resetBook();
@@ -732,6 +771,7 @@ deleteForm.addEventListener('submit', async event => {
     }
     // サーバーが削除に成功してから、手元の登録情報・配色・AI選択・紙面を更新する。
     catalogComponents.delete(id);
+    refreshFilters();
     selectedPreviewColors.delete(id);
     if (aiSelected.delete(id)) renderAiSelection();
     document.getElementById(id)?.remove();
@@ -820,9 +860,10 @@ function showComponent(component) {
   section.className = 'sample';
   section.id = component.id;
   section.dataset.category = categoryLabels.has(component.category) ? component.category : 'uncategorized';
+  section.dataset.concept = component.concept || '未設定';
   const categoryText = categoryLabels.get(section.dataset.category);
   section.dataset.search = normalizeSearch([
-    component.name, component.purpose, categoryText, component.id
+    component.name, component.purpose, categoryText, component.concept ?? '', component.id
   ].join(' '));
   const title = element('h3', component.name);
   title.id = `title-${component.id}`;
@@ -912,6 +953,7 @@ async function loadCatalog() {
     setCategories(catalog.categories ?? []);
     for (const component of catalog.components) catalogComponents.set(component.id, component);
     catalogLoaded = true;
+    refreshFilters();
     componentSearch.disabled = false;
     await renderRoute();
   } catch (error) {
@@ -960,6 +1002,7 @@ form.addEventListener('submit', async event => {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || '保存できませんでした。');
     catalogComponents.set(result.id, result);
+    refreshFilters();
     const section = showComponent(result);
     filterComponents();
     message.textContent = `「${result.name}」を保存しました。再読み込み後も残ります。`;

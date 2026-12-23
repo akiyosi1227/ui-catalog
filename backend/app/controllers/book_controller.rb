@@ -8,7 +8,10 @@ class BookController < ActionController::Base
   # 書誌情報だけで候補を検索し、該当部品を直接開ける目次をTurbo Frameへ返す。
   def search
     @query = params[:q].to_s
-    @matches = Component.visible.search(@query).order(:id).limit(8).pluck(:slug, :name)
+    # 候補数を8件に制限する前に紙面と同じ条件を適用する。
+    @category = params[:category].to_s
+    @concept = params[:concept].to_s
+    @matches = Component.visible.filtered(@category, @concept).search(@query).order(:id).limit(8).pluck(:slug, :name)
     render layout: false
   end
 

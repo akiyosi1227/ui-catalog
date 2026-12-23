@@ -829,3 +829,28 @@ body:has(#ai-selection:not([hidden])) #collection { padding-bottom:86px; }
   #components .sheet .component-preview { flex-basis:140px; }
   .sheet .page-tools .preview-swatches { gap:4px; }
 }
+
+/* 検索と同じ紙色の選択欄。絞り込み中も項目名と現在の値を両方見せる。 */
+.book-filters { display: flex; gap: 8px; margin-inline-start: auto; }
+.book-filters label {
+  display: flex; align-items: center; gap: 5px; padding: 0 8px 0 12px;
+  min-width: 0; border: 1px solid #bcbdae; border-radius: 8px;
+  background: var(--surface); color: var(--muted); font-size: .78rem; white-space: nowrap;
+}
+.book-filters select {
+  min-width: 0; max-width: 10em; min-height: 40px; border: 0; background: transparent;
+  color: var(--accent-deep); font-size: .88rem; cursor: pointer; text-overflow: ellipsis;
+}
+.book-filters label:has(option:checked:not([value=""])) { background: var(--sage-soft); border-color: var(--accent); }
+.book-filters label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.book-filters select:disabled, #chapter-tabs button:disabled { opacity: .55; cursor: not-allowed; text-decoration: none; }
+.book-tools .component-search { margin-inline-start: 0; }
+@media (max-width: 1000px) {
+  /* 縦持ちでは2つの選択欄を均等に縮め、長い名前でも紙面を押し広げない。 */
+  .book-tools .component-search { flex: 1 0 100%; }
+}
+@media (max-width: 760px) {
+  .book-filters { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .book-filters label { padding-inline: 8px 3px; gap: 2px; }
+  .book-filters select { flex: 1; }
+}

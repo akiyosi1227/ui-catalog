@@ -213,7 +213,8 @@
       ],
       "source_url": "",
       "license": "",
-      "origin": "ユーザーが追加したコード"
+      "origin": "ユーザーが追加したコード",
+      "concept": "ネオン"
     },
     {
       "id": "neon-navigation",
@@ -227,7 +228,8 @@
       "usage": "HTML・CSS・JavaScriptを一緒に読み込み、タブとパネルのラベルを調整します。",
       "behavior": "クリックや左右の矢印キーでパネルを切り替えると、選んだタブが発光します。端末で動きを減らす設定を有効にすると、アニメーションを抑えます。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "ネオン"
     },
     {
       "id": "segmented-control",
@@ -1180,7 +1182,8 @@
       "behavior": "押すと待機と起動が切り替わります。実機は操作しません。",
       "dependencies": [],
       "origin": "このカタログ用に作成したオリジナルサンプル",
-      "js_path": "components/neon-power.js"
+      "js_path": "components/neon-power.js",
+      "concept": "ネオン"
     },
     {
       "id": "neon-favorite",
@@ -1194,7 +1197,8 @@
       "behavior": "ハートと選択状態を切り替えます。再読み込みで戻ります。",
       "dependencies": [],
       "origin": "このカタログ用に作成したオリジナルサンプル",
-      "js_path": "components/neon-favorite.js"
+      "js_path": "components/neon-favorite.js",
+      "concept": "ネオン"
     },
     {
       "id": "neon-gain",
@@ -1208,7 +1212,8 @@
       "behavior": "ドラッグや矢印キーで数値を更新します。音は出ません。",
       "dependencies": [],
       "origin": "このカタログ用に作成したオリジナルサンプル",
-      "js_path": "components/neon-gain.js"
+      "js_path": "components/neon-gain.js",
+      "concept": "ネオン"
     },
     {
       "id": "neon-alias",
@@ -1222,7 +1227,8 @@
       "behavior": "入力に合わせて文字数を表示します。送信はしません。",
       "dependencies": [],
       "origin": "このカタログ用に作成したオリジナルサンプル",
-      "js_path": "components/neon-alias.js"
+      "js_path": "components/neon-alias.js",
+      "concept": "ネオン"
     },
     {
       "id": "neon-signal",
@@ -1235,7 +1241,8 @@
       "usage": "接続名、状態、遅延を実際の計測結果に置き換えます。",
       "behavior": "固定値の通信表示です。ネットワーク計測は行いません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "ネオン"
     },
     {
       "id": "neon-charge",
@@ -1248,7 +1255,8 @@
       "usage": "残量に合わせて点灯数と百分率を同期します。",
       "behavior": "残量70%の表示見本です。端末情報は読み取りません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "ネオン"
     },
     {
       "id": "neon-pass",
@@ -1261,7 +1269,8 @@
       "usage": "公演名、日時、番号を差し替えます。",
       "behavior": "架空の入場券です。発券や認証機能はありません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "ネオン"
     },
     {
       "id": "neon-score",
@@ -1274,7 +1283,8 @@
       "usage": "スコア、順位、ランクの文字を変更します。",
       "behavior": "スコアと順位は固定の見本です。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "ネオン"
     },
     {
       "id": "neon-mode",
@@ -1287,7 +1297,8 @@
       "usage": "各選択肢のvalueを設定値に合わせます。同じフォームに複数置く場合はグループごとにnameを変えます。",
       "behavior": "選んだモードを点灯します。車両の設定は変えません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "ネオン"
     },
     {
       "id": "neon-mute",
@@ -1300,7 +1311,8 @@
       "usage": "初期状態をオンにする場合はcheckedを付けます。",
       "behavior": "スイッチの状態だけが変わります。マイクへはアクセスしません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "ネオン"
     },
     {
       "id": "sauna-checkin",
@@ -1314,7 +1326,8 @@
       "behavior": "押すと受付済みになり、再度押すと戻ります。施設への送信はありません。",
       "dependencies": [],
       "origin": "このカタログ用に作成したオリジナルサンプル",
-      "js_path": "components/sauna-checkin.js"
+      "js_path": "components/sauna-checkin.js",
+      "concept": "サウナ"
     },
     {
       "id": "sauna-rounds",
@@ -1328,7 +1341,8 @@
       "behavior": "加算と取り消しができます。0未満にはならず、再読み込みで初期化します。",
       "dependencies": [],
       "origin": "このカタログ用に作成したオリジナルサンプル",
-      "js_path": "components/sauna-rounds.js"
+      "js_path": "components/sauna-rounds.js",
+      "concept": "サウナ"
     },
     {
       "id": "sauna-fee",
@@ -1342,7 +1356,8 @@
       "behavior": "選択したプランの見本料金を円で表示します。決済は行いません。",
       "dependencies": [],
       "origin": "このカタログ用に作成したオリジナルサンプル",
-      "js_path": "components/sauna-fee.js"
+      "js_path": "components/sauna-fee.js",
+      "concept": "サウナ"
     },
     {
       "id": "sauna-slot",
@@ -1355,7 +1370,8 @@
       "usage": "満席のoptionにdisabledを付け、時刻を施設の予約枠に合わせます。",
       "behavior": "空き枠だけ選択できます。予約は確定しません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "サウナ"
     },
     {
       "id": "sauna-capacity",
@@ -1368,7 +1384,8 @@
       "usage": "人数、定員、状態文とmeterのvalue・maxを同時に更新します。",
       "behavior": "空き状況は固定の見本です。自動更新しません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "サウナ"
     },
     {
       "id": "sauna-loyly",
@@ -1381,7 +1398,8 @@
       "usage": "timeのdatetimeと表示時刻をそろえて変更します。",
       "behavior": "開催予定の見本です。時刻は自動で進みません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "サウナ"
     },
     {
       "id": "sauna-heat",
@@ -1394,7 +1412,8 @@
       "usage": "各数値を計測結果に合わせ、単位を残します。",
       "behavior": "固定値の見本です。温湿度計には接続しません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "サウナ"
     },
     {
       "id": "sauna-bath",
@@ -1407,7 +1426,8 @@
       "usage": "水風呂の名称、水温、水深を実際の情報に合わせます。",
       "behavior": "水温と水深は施設情報の見本です。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "サウナ"
     },
     {
       "id": "sauna-rest",
@@ -1421,7 +1441,8 @@
       "behavior": "ボタンで屋外と屋内の案内を切り替えます。",
       "dependencies": [],
       "origin": "このカタログ用に作成したオリジナルサンプル",
-      "js_path": "components/sauna-rest.js"
+      "js_path": "components/sauna-rest.js",
+      "concept": "サウナ"
     },
     {
       "id": "sauna-packing",
@@ -1434,7 +1455,8 @@
       "usage": "持ち物ごとにlabelとチェックボックスを追加します。",
       "behavior": "各持ち物を個別にチェックできます。端末への保存はしません。",
       "dependencies": [],
-      "origin": "このカタログ用に作成したオリジナルサンプル"
+      "origin": "このカタログ用に作成したオリジナルサンプル",
+      "concept": "サウナ"
     }
   ]
 }

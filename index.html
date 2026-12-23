@@ -2,7 +2,7 @@
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UI部品カタログ</title>
 
-<link rel="stylesheet" href="catalog.css?v=20261223-2">
+<link rel="stylesheet" href="catalog.css?v=20261223-3">
 <link rel="stylesheet" href="catalog-forms.css?v=20261214">
 <header class="site-header" id="top">
   <div class="shell site-header-inner">
@@ -74,6 +74,11 @@
           <option value="uncategorized">未分類</option>
         </select>
       </label>
+      <!-- 既存の表記を再利用しつつ、新しいテーマも保存できる。 -->
+      <label for="component-concept">コンセプト（任意）
+        <input id="component-concept" name="concept" list="concept-options" maxlength="40" placeholder="例：ネオン、サウナなどから1つ">
+        <datalist id="concept-options"></datalist>
+      </label>
       <details class="component-notes">
         <summary>使い方・参考情報（任意）</summary>
         <label for="component-usage">
@@ -108,6 +113,19 @@
     <button id="contents-link" type="button">☰　目次</button>
     <button id="saved-link" type="button" aria-pressed="false">しおり</button>
     <p id="catalog-status" role="status">読み込み中…</p>
+    <!-- 章へのジャンプと区別し、機能とコンセプトを独立して絞り込む。 -->
+    <div class="book-filters">
+      <label>カテゴリ
+        <select id="category-filter" aria-controls="components" data-action="change->book#search" disabled>
+          <option value="">すべて</option>
+        </select>
+      </label>
+      <label>コンセプト
+        <select id="concept-filter" aria-controls="components" data-action="change->book#search" disabled>
+          <option value="">すべて</option>
+        </select>
+      </label>
+    </div>
     <label class="component-search">
       <span class="sr-only">部品名・用途で検索</span>
       <input type="search" id="component-search" data-action="input->book#search compositionend->book#search" placeholder="部品名・用途で検索" aria-controls="components" disabled>
@@ -214,4 +232,4 @@
   <a href="AGENTS.md">AIへの指示</a>
   <a href="#top">ページ上部へ <span aria-hidden="true">↑</span></a>
 </footer></main>
-<script src="catalog.js?v=20261223-1" defer></script></html>
+<script src="catalog.js?v=20261223-3" defer></script></html>

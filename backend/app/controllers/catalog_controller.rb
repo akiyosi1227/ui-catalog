@@ -39,7 +39,9 @@ class CatalogController < ActionController::API
   def guide
     render json: {
       version: 1, rules_url: "/AGENTS.md", categories: Category.order(:id).map(&:entry),
-      search: { url: "/api/v1/components", q: "空白区切りの全語を検索", category: "章のid または uncategorized",
+      # 表示可能な部品だけから現在のコンセプト名を集め、登録直後の新しい名前にも対応する。
+      concepts: Component.visible.distinct.pluck(Arel.sql("metadata->>'concept'")).compact.sort,
+      search: { concept: "コンセプト名と完全一致。未設定は属性なし", url: "/api/v1/components", q: "空白区切りの全語を検索", category: "章のid または uncategorized",
                 react: "trueでJSXあり", limit: "既定20、最大100", offset: "先頭は0" },
       steps: ["候補のpurposeとbehaviorを比較", "detail_urlで使い方、依存関係、出典、利用条件を確認",
               "code_urlで選んだ部品だけ取得。必要なら ?languages=react,css のように絞る"],
@@ -50,18 +52,14 @@ class CatalogController < ActionController::API
 
   # AI用の候補検索。コードを含めず、1回最大100件に制限する。
   def index
-    rows = Component.visible
-    if params[:category].present?
-      rows = params[:category] == "uncategorized" ? rows.where(category_id: nil) :
-        rows.joins(:category).where(categories: { slug: params[:category].to_s })
-    end
+    rows = Component.visible.filtered(params[:category], params[:concept])
     # 表示用の検索と分け、AIは動作や使い方、対応技術からも探せるようにする。
     if params[:q].present?
       rows = rows.left_joins(:category)
       params[:q].to_s.unicode_normalize(:nfkc).split.each do |word|
         rows = rows.where(<<~SQL, "%#{ActiveRecord::Base.sanitize_sql_like(word)}%")
           concat_ws(' ', components.name, components.purpose, categories.label, components.slug,
-            metadata->>'behavior', metadata->>'usage', metadata->>'states', metadata->>'variants',
+            metadata->>'concept', metadata->>'behavior', metadata->>'usage', metadata->>'states', metadata->>'variants',
             CASE WHEN react IS NOT NULL THEN 'React JSX' END,
             CASE WHEN js IS NOT NULL THEN 'JavaScript' END) ILIKE ?
         SQL
@@ -105,7 +103,7 @@ class CatalogController < ActionController::API
 
   def create
     fields = request.request_parameters
-    keys = %w[name purpose category html css js react source_url license usage behavior]
+    keys = %w[name purpose category concept html css js react source_url license usage behavior]
     unless keys.all? { |key| fields.fetch(key, "").is_a?(String) }
       return render json: { error: "各項目は文字列で入力してください。" }, status: 400
     end
@@ -118,6 +116,12 @@ class CatalogController < ActionController::API
       name: fields["name"].to_s.strip, purpose: fields["purpose"].presence || "用途を追加してください。",
       html: fields["html"], css: fields["css"].to_s, js: fields["js"].presence, react: fields["react"].presence,
       metadata: fields.slice("source_url","license","usage","behavior").merge("origin"=>"ユーザーが追加したコード","dependencies"=>[]))
+    # 未設定は絞り込み専用の名称。空欄なら旧部品と同じく属性を保存しない。
+    concept = fields["concept"].to_s.strip
+    if concept == "未設定" || concept.length > 40
+      return render json: { error: "未設定以外のコンセプト名を40文字以内で入力してください。" }, status: 422
+    end
+    row.metadata["concept"] = concept if concept.present?
     row.assign_paths
     row.save!
     render json: row.entry, status: 201
